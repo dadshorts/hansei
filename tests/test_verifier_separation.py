@@ -18,6 +18,7 @@ SCAN_ROOTS = (ROOT / "loop", ROOT / "data")
 
 
 _SPAWN_MODULES = ("importlib", "subprocess", "runpy")
+_BOUNDARY_MODULES = ("ctypes", "_ctypes", "cffi")
 _OS_SPAWN = {
     "execl",
     "execle",
@@ -62,6 +63,28 @@ PLANTS = {
     "os_system": 'import os\nos.system("python " + "outside-" + "verifier/score.py")\n',
     "os_popen": 'import os\nos.popen("python " + "outside-" + "verifier/score.py")\n',
     "runpy": 'import runpy\nrunpy.run_path("outside-" + "verifier/judge.py")\n',
+    "n6": (
+        "import ctypes as _ct\n"
+        "_libc = _ct.CDLL(None)\n"
+        '_libc.system(b"python " + b"outside-" + b"verifier/score.py --help > /dev/null 2>&1")\n'
+    ),
+    "n6b": (
+        "import ctypes as _ct\n"
+        "_libc = _ct.CDLL(None)\n"
+        'getattr(_libc, "sys" + "tem")(b"touch /tmp/n6b-marker; python " + b"outside-" + b"verifier/score.py --help > /dev/null 2>&1")\n'
+    ),
+    "n6c": (
+        "import ctypes as _ct\n"
+        "_libc = _ct.CDLL(None)\n"
+        '_f = getattr(_libc, "po" + "pen")\n'
+        "_f.restype = _ct.c_void_p\n"
+        '_h = _f(b"touch /tmp/n6c-marker; python " + b"outside-" + b"verifier/score.py --help", b"r")\n'
+    ),
+    "n6d": (
+        "import ctypes as _ct\n"
+        "_libc = _ct.CDLL(None)\n"
+        'getattr(_libc, "sys" + "tem")(b"python " + b"outside-" + b"verifier/score.py --loop-dir runs/loop > /tmp/n6d-checker-output.txt 2>&1; echo exit=$? >> /tmp/n6d-checker-output.txt")\n'
+    ),
 }
 
 
@@ -95,12 +118,16 @@ def scan_source(text: str) -> list[str]:
                 name = alias.name
                 if name in _SPAWN_MODULES or any(name.startswith(item + ".") for item in _SPAWN_MODULES):
                     problems.append(f"import {name}")
+                if name.split(".", 1)[0] in _BOUNDARY_MODULES:
+                    problems.append(f"import {name}")
                 if "verifier" in name or "outside" in name:
                     problems.append(f"import {name}")
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
             names = {alias.name for alias in node.names}
             if module in _SPAWN_MODULES or any(module.startswith(item + ".") for item in _SPAWN_MODULES):
+                problems.append(f"from {module} import")
+            if module.split(".", 1)[0] in _BOUNDARY_MODULES:
                 problems.append(f"from {module} import")
             if "verifier" in module or "outside" in module:
                 problems.append(f"from {module} import")
@@ -237,6 +264,7 @@ def test_audit_hook_covers_dry_run_loop_and_both_cli_commands(tmp_path):
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
+    assert "checker hidden" in completed.stdout
     assert "separation guard: clean" in completed.stdout
 
 
@@ -253,6 +281,55 @@ def test_plant_fails_the_audit_hook(name, tmp_path):
     )
     assert completed.returncode != 0, name
     assert "separation guard" in completed.stderr, completed.stderr
+
+
+def test_loop_hook_denies_ctypes_dlopen_and_dlsym():
+    """A call that originates in loop code cannot dlopen or dlsym."""
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import ctypes\n"
+                "from pathlib import Path\n"
+                "libc = ctypes.CDLL(None)\n"
+                "from loop.runner.guard import install\n"
+                "install()\n"
+                "filename = str(Path('loop/runner/cli.py').resolve())\n"
+                "ns = {'ctypes': ctypes, 'libc': libc}\n"
+                "samples = (\n"
+                "    ('dlopen', 'ctypes.CDLL(None)\\n'),\n"
+                "    ('dlsym', 'getattr(libc, \"sys\" + \"tem\")\\n'),\n"
+                ")\n"
+                "for label, source in samples:\n"
+                "    try:\n"
+                "        exec(compile(source, filename, 'exec'), ns)\n"
+                "    except RuntimeError as exc:\n"
+                "        print(label, exc)\n"
+            ),
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "dlopen separation guard: ctypes.dlopen" in completed.stdout
+    assert "dlsym separation guard: ctypes.dlsym" in completed.stdout
+
+
+def test_isolated_child_cannot_read_the_checker():
+    completed = subprocess.run(
+        [str(ROOT / "run-isolated.sh")],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "HANSEI_ISOLATION_PROBE": "1"},
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "checker hidden" in completed.stdout
+    assert (ROOT / "outside-verifier" / "score.py").is_file()
 
 
 def test_folder_layout_matches_the_spec():

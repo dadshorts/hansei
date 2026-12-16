@@ -13,6 +13,7 @@ from loop.checklist.carry import carry_forward, dump_checklist, load_checklist
 from loop.failure_log.logger import FailureLogger, read_failure_log, write_json, write_jsonl
 from loop.retrospective.agent import write_retrospective
 from loop.runner.decision import STUB_NAME, STUB_NOTICE, StubDecisionNode
+from loop.runner.guard import install as install_boundary
 from loop.runner.preflight import apply_preflight
 from loop.runner.rules import batch_contexts, evaluate
 from loop.workflow.load import load_policy, publish_intent
@@ -173,6 +174,7 @@ def run_dry(
     node=None,
 ) -> dict:
     """Publish intent, then one batch from the fixed seed. Default size is 50."""
+    install_boundary()
     publish_intent(workflow_path, intent_path)
     cases = write_dataset(data_dir, workflow_path, seed=seed, count=BATCH_CASES)
     policy = load_policy(workflow_path)
@@ -211,6 +213,7 @@ def run_loop(
     node=None,
 ) -> dict:
     """Publish intent, then runs 1..N on the same seeded cases."""
+    install_boundary()
     if runs < 1:
         raise ValueError("runs must be at least 1")
     publish_intent(workflow_path, intent_path)

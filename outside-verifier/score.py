@@ -26,9 +26,9 @@ def _load_judge_module():
 
 
 _judge_module = _load_judge_module()
-# The default judge is the rule stub. LocalLlmJudge stays unused and offline.
+# The default judge is the keyword stub. LocalLlmJudge stays unused and offline.
 DEFAULT_JUDGE = _judge_module.RuleStubJudge()
-SEMANTIC_STUB_NOTICE = _judge_module.RULE_STUB_NOTICE
+KEYWORD_STUB_LINE = _judge_module.RULE_STUB_NOTICE
 LOOP_ROOTS = {"data", "loop", "runs"}
 
 
@@ -50,6 +50,8 @@ def _load_checker_config(path: Path) -> dict:
         "answer_key": raw["answer_key"],
         "catch_minimum": raw["catch_minimum"],
         "intent_file": raw["intent_file"],
+        "judge": raw["judge"],
+        "local_judge_endpoint": raw["local_judge_endpoint"],
         "sample_size": raw["sample_size"],
         "scores_dir": raw["scores_dir"],
     }
@@ -86,8 +88,20 @@ def score_run(
     sample_size: int,
     root: Path | None = None,
     judge=None,
+    config_path: Path | None = None,
 ) -> dict:
-    active_judge = judge if judge is not None else DEFAULT_JUDGE
+    settings = _load_checker_config(config_path or Path(__file__).resolve().parents[1] / "config.yaml")
+    if judge is not None:
+        active_judge = judge
+    elif settings["judge"] == "local-llm":
+        active_judge = _judge_module.LocalLlmJudge(
+            endpoint=settings["local_judge_endpoint"],
+            allow_network=False,
+        )
+    elif settings["judge"] == "rule-stub":
+        active_judge = DEFAULT_JUDGE
+    else:
+        raise ValueError(f"unknown judge {settings['judge']}")
     assert_scores_outside_loop(scores_path, root=root)
     intent_text = Path(intent_path).read_text(encoding="utf-8")
     cases = _read_jsonl(Path(run_dir) / "cases.jsonl")
@@ -152,17 +166,19 @@ def score_run(
             "missed_case_ids": missed_ids,
             "planted_count": len(planted_ids),
         },
+        "configured_judge": settings["judge"],
         "intent_file": str(intent_path),
         "judge": active_judge.name,
         "judge_kind": active_judge.kind,
         "judge_notice": active_judge.notice,
+        "local_judge_endpoint": settings["local_judge_endpoint"],
         "judgment_failures": judgment_failures,
         "judgment_failures_found": found,
         "mean_intent_score": mean,
         "none_found_note": (
             None
             if found
-            else "The semantic verifier found no judgment failure among mechanical passes in the sample."
+            else "The keyword stub found no judgment failure among mechanical passes in the sample."
         ),
         "outcomes": outcomes,
         "outside_loop": True,
@@ -172,8 +188,8 @@ def score_run(
             "rule": "first N expense ids",
             "size": len(sampled),
         },
-        "semantic_stub_notice": active_judge.notice,
-        "verifier": "semantic-stub",
+        "stub_notice": KEYWORD_STUB_LINE,
+        "verifier": KEYWORD_STUB_LINE,
     }
     # Touch by_id so a missing case fails loudly rather than scoring a gap.
     for case_id in report["sample"]["case_ids"]:
@@ -225,8 +241,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"no run directories under {args.loop_dir}")
     else:
         targets = [Path(args.run_dir)]
-    print(SEMANTIC_STUB_NOTICE)
-    print(f"judge: {DEFAULT_JUDGE.name} ({DEFAULT_JUDGE.kind})")
+    print(KEYWORD_STUB_LINE)
+    print(f"judge: {settings['judge']} ({DEFAULT_JUDGE.kind})")
+    print(f"local judge endpoint: {settings['local_judge_endpoint']}")
     for target in targets:
         scores_path = Path(scores_dir) / target.name / "semantic_scores.json"
         report = score_run(
@@ -236,6 +253,7 @@ def main(argv: list[str] | None = None) -> int:
             scores_path=scores_path,
             sample_size=sample_size,
             root=args.root,
+            config_path=args.config,
         )
         catch = report["answer_key_catch"]
         print(

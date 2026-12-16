@@ -13,11 +13,7 @@ from __future__ import annotations
 import json
 import re
 
-RULE_STUB_NOTICE = (
-    "Judgments come from the rule stub, not from a local model. "
-    "The local judge hook is offline. "
-    "Scores come from the semantic stub reading intent.md, not from a model."
-)
+RULE_STUB_NOTICE = "keyword stub: matches words, does not judge intent"
 LOCAL_JUDGE_NOTICE = (
     "Local LLM judge is offline by default and was not called. "
     "Pass allow_network=True only when a local endpoint should score intent.md."
@@ -121,7 +117,7 @@ class LocalLlmJudge(Judge):
         if not self.allow_network:
             raise RuntimeError(
                 "Local LLM judge is offline by default and was not called. "
-                "The default checker uses the rule stub and does not contact the network. "
+                "The default checker uses the keyword stub and does not contact the network. "
                 "Pass allow_network=True only when a local endpoint should score intent.md. "
                 f"Unused request endpoint: {self.endpoint}. "
                 f"Unused payload keys: {', '.join(sorted(payload))}."

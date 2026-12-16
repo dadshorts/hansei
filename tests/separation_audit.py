@@ -11,8 +11,16 @@ exec, or compile of the checker file, because that module has no audit event.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from loop.runner.guard import blocked_ctypes
 
 CHECKER = "outside-verifier"
 SPAWN_EVENTS = {
@@ -23,6 +31,7 @@ SPAWN_EVENTS = {
     "pty.spawn",
 }
 IMPORT_MARKERS = ("outside-verifier", "outside_verifier", "verifier")
+FORBIDDEN_IMPORTS = {"ctypes", "_ctypes", "cffi"}
 
 
 def _texts(value, found: list[str]) -> None:
@@ -67,8 +76,28 @@ def _bad_import(module: object) -> bool:
     return any(marker in name for marker in IMPORT_MARKERS)
 
 
+# Plant snippets are not loop files. Deny every ctypes use while one runs.
+DENY_ALL_CTYPES = False
+
+
+def _ctypes_message(event: str, args) -> str | None:
+    module = str(args[0] if args else "")
+    if event == "import" and module.split(".", 1)[0] in FORBIDDEN_IMPORTS:
+        return f"separation guard: import {module}"
+    if event.startswith("ctypes."):
+        return f"separation guard: {event}"
+    return None
+
+
 def guard(event: str, args) -> None:
     """Abort the audited operation when the loop reaches the checker or a process."""
+    if DENY_ALL_CTYPES:
+        message = _ctypes_message(event, args)
+        if message:
+            raise RuntimeError(message)
+    message = blocked_ctypes(event, args)
+    if message:
+        raise RuntimeError(message)
     if _is_spawn(event):
         raise RuntimeError(f"separation guard: process event {event}")
     if event == "import":
@@ -79,6 +108,16 @@ def guard(event: str, args) -> None:
         return
     if event in {"open", "exec", "compile"} and _mentions_checker(args):
         raise RuntimeError(f"separation guard: {event} touched {CHECKER}")
+
+
+def hide_checker(root: Path) -> None:
+    """Cover the checker directory in this mount namespace."""
+    target = (root / CHECKER).resolve()
+    empty = Path(tempfile.mkdtemp(prefix="hansei-hidden-"))
+    subprocess.check_call(["mount", "--bind", str(empty), str(target)])
+    if (target / "score.py").exists():
+        raise RuntimeError("separation guard: checker directory is still visible")
+    print("checker hidden")
 
 
 def run_clean(out_root: Path) -> int:
@@ -127,6 +166,8 @@ def run_clean(out_root: Path) -> int:
 
 
 def run_plant(plant_path: Path) -> int:
+    global DENY_ALL_CTYPES
+    DENY_ALL_CTYPES = True
     source = plant_path.read_text(encoding="utf-8")
     try:
         exec(compile(source, "<plant>", "exec"), {"__name__": "plant"})
@@ -145,6 +186,17 @@ def run_plant(plant_path: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[1] == "clean" and os.environ.get("HANSEI_ISOLATED") != "1":
+        # Child mount namespace, no root and no container. The parent keeps
+        # the real checker directory; this process cannot.
+        os.environ["HANSEI_ISOLATED"] = "1"
+        script = str(Path(__file__).resolve())
+        os.execvp(
+            "unshare",
+            ["unshare", "--user", "--mount", "--map-root-user", sys.executable, script, *argv[1:]],
+        )
+    if os.environ.get("HANSEI_ISOLATED") == "1":
+        hide_checker(Path(__file__).resolve().parents[1])
     sys.addaudithook(guard)
     if len(argv) < 2:
         print("usage: separation_audit.py clean OUT | plant PLANT.py", file=sys.stderr)

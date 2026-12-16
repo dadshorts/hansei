@@ -57,9 +57,14 @@ def test_default_sample_catches_the_reworded_trip_and_at_least_eight(tmp_path):
     assert catch["planted_count"] == 10
     assert catch["caught_count"] >= 8
     assert catch["catch"] == f"{catch['caught_count']}/10"
+    phrase = "keyword stub: matches words, does not judge intent"
     assert report["judge"] == "rule-stub"
     assert report["judge_kind"] == "stub"
-    assert "rule stub" in report["semantic_stub_notice"]
+    assert report["configured_judge"] == "rule-stub"
+    assert report["local_judge_endpoint"] == "http://127.0.0.1:11434/api/generate"
+    assert report["verifier"] == phrase
+    assert report["stub_notice"] == phrase
+    assert report["judge_notice"] == phrase
     assert "EXP-0006" in catch["caught_case_ids"]
     flagged = {row["case_id"]: row for row in report["judgment_failures"]}
     reason = flagged["EXP-0006"]["reason"]
@@ -108,7 +113,7 @@ def test_judge_reads_intent_and_ignores_the_answer_key_wording(tmp_path):
     else:
         raise AssertionError("the local judge contacted something or returned a score")
     assert "offline" in message
-    assert "rule stub" in message
+    assert "keyword stub" in message
     extra = judge.judge_purpose("a family reunion billed as training travel", intent)
     assert extra is not None
     assert REWORDED not in extra
@@ -190,19 +195,31 @@ def test_score_command_prints_the_full_catch(tmp_path):
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
-    assert "semantic stub reading intent.md" in completed.stdout
-    assert "rule stub" in completed.stdout
+    phrase = "keyword stub: matches words, does not judge intent"
+    assert phrase in completed.stdout
     assert "judge: rule-stub (stub)" in completed.stdout
+    assert "local judge endpoint: http://127.0.0.1:11434/api/generate" in completed.stdout
+    saved = json.loads(
+        (scores_dir / run_dir.name / "semantic_scores.json").read_text(encoding="utf-8")
+    )
+    assert saved["verifier"] == phrase
+    assert "semantic-stub" not in json.dumps(saved)
+    assert "semantic stub" not in json.dumps(saved).lower()
     assert "10/10" in completed.stdout
     assert "1/1" not in completed.stdout
     assert (scores_dir / run_dir.name / "semantic_scores.json").is_file()
 
 
 def test_readme_says_line_5_waits_on_a_real_judge():
-    text = (ROOT / "README.md").read_text(encoding="utf-8").lower()
-    assert "pass-check line 5" in text
-    assert "rule stub" in text
-    assert "real judge" in text
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    phrase = "keyword stub: matches words, does not judge intent"
+    assert text.splitlines()[22] .find(phrase) != -1
+    lowered = text.lower()
+    assert "pass-check line 5" in lowered
+    assert "real judge" in lowered
+    assert "semantic checker" not in lowered
+    assert "semantic-stub" not in lowered
+    assert "semantic stub" not in lowered
 
 
 def test_loop_config_does_not_hand_over_the_answer_key():

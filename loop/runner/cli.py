@@ -12,6 +12,7 @@ from pathlib import Path
 from loop.config import load_config
 from loop.failure_log.logger import validate_failure_log
 from loop.runner.decision import STUB_NOTICE
+from loop.runner.guard import install as install_boundary
 from loop.runner.harness import run_dry, run_loop
 
 
@@ -112,6 +113,7 @@ def build_parser(config: dict | None = None) -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    install_boundary()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "dry-run":
@@ -150,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     parser.error(f"unknown command {args.command}")
     return 2
+
+
+install_boundary()
 
 
 if __name__ == "__main__":
