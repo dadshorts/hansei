@@ -1,0 +1,18 @@
+[project]
+name = "hansei"
+version = "0.1.0"
+description = "Local scaffold for a self-improving workflow loop"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Faker==33.1.0",
+    "PyYAML==6.0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

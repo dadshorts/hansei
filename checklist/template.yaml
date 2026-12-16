@@ -1,0 +1,14 @@
+# Baseline pre-flight checklist. Protective controls are added by the
+# retrospective carry-forward step. They are not listed here, so the first
+# run starts without them.
+name: preflight
+workflow: expense_approval
+built_from_run: template
+items:
+  - id: confirm_intent_loaded
+    control: confirm_intent_loaded
+    text: Confirm the workflow intent statement is present before the run.
+    source: template
+    cause_code: null
+    root_cause_class: null
+    from_run: null
