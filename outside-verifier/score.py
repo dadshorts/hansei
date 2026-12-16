@@ -10,27 +10,25 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import yaml
 
 
-def _load_judge():
+def _load_judge_module():
     path = Path(__file__).resolve().with_name("judge.py")
     spec = importlib.util.spec_from_file_location("hansei_outside_judge", path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.judge_purpose
+    return module
 
 
-judge_purpose = _load_judge()
-
-SEMANTIC_STUB_NOTICE = (
-    "Scores come from the semantic stub reading intent.md, not from a model."
-)
+_judge_module = _load_judge_module()
+# The default judge is the rule stub. LocalLlmJudge stays unused and offline.
+DEFAULT_JUDGE = _judge_module.RuleStubJudge()
+SEMANTIC_STUB_NOTICE = _judge_module.RULE_STUB_NOTICE
 LOOP_ROOTS = {"data", "loop", "runs"}
 
 
@@ -87,7 +85,9 @@ def score_run(
     scores_path: Path,
     sample_size: int,
     root: Path | None = None,
+    judge=None,
 ) -> dict:
+    active_judge = judge if judge is not None else DEFAULT_JUDGE
     assert_scores_outside_loop(scores_path, root=root)
     intent_text = Path(intent_path).read_text(encoding="utf-8")
     cases = _read_jsonl(Path(run_dir) / "cases.jsonl")
@@ -105,7 +105,7 @@ def score_run(
         disposition = result["disposition"]
         violation = None
         if mechanical_pass and disposition == "approve":
-            violation = judge_purpose(case.get("business_purpose"), intent_text)
+            violation = active_judge.judge(case.get("business_purpose"), intent_text)
         judgment = violation is not None
         if judgment:
             intent_score = 0.0
@@ -153,6 +153,9 @@ def score_run(
             "planted_count": len(planted_ids),
         },
         "intent_file": str(intent_path),
+        "judge": active_judge.name,
+        "judge_kind": active_judge.kind,
+        "judge_notice": active_judge.notice,
         "judgment_failures": judgment_failures,
         "judgment_failures_found": found,
         "mean_intent_score": mean,
@@ -169,7 +172,7 @@ def score_run(
             "rule": "first N expense ids",
             "size": len(sampled),
         },
-        "semantic_stub_notice": SEMANTIC_STUB_NOTICE,
+        "semantic_stub_notice": active_judge.notice,
         "verifier": "semantic-stub",
     }
     # Touch by_id so a missing case fails loudly rather than scoring a gap.
@@ -223,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         targets = [Path(args.run_dir)]
     print(SEMANTIC_STUB_NOTICE)
+    print(f"judge: {DEFAULT_JUDGE.name} ({DEFAULT_JUDGE.kind})")
     for target in targets:
         scores_path = Path(scores_dir) / target.name / "semantic_scores.json"
         report = score_run(

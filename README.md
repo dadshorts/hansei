@@ -4,6 +4,8 @@ Local scaffold for one workflow loop and a checker that stays outside it. Comman
 
 The decision node in this scaffold is a **deterministic stub**. Every dry run, loop summary, and decision trace says so. A local HTTP hook is present and unused.
 
+The outside checker uses a **rule stub** judge. Its stdout, score file, and code say so. A local LLM judge hook is present, offline, and unused. Pass-check line 5 is met by this stub only in a limited way until a real judge is plugged in: the command, the sample of 20, and the scores folder are in place, and the judge is a keyword rule stub.
+
 Defaults live in `config.yaml`: finance expense approval, Faker seed `20261216`, batches of 50, three runs, a run-3 cap of 5 percent, and a fixed sample of 20.
 
 ## Layout
@@ -47,7 +49,7 @@ outside-verifier/           semantic checker, its answer key, and its scores
    .venv/bin/python outside-verifier/score.py --loop-dir runs/loop
    ```
 
-   The checker reads `intent.md`, scores the first 20 expense ids of each run, and writes `outside-verifier/scores/<run_id>/semantic_scores.json`. Catch is `caught/10` for the full planted set. A smaller sample cannot print `1/1`.
+   The checker reads `intent.md`, scores the first 20 expense ids of each run with the rule stub, and writes `outside-verifier/scores/<run_id>/semantic_scores.json`. Catch is `caught/10` for the full planted set. A smaller sample cannot print `1/1`. The first line of output says the judgments come from the rule stub.
 6. Check a saved log again:
 
    ```bash
@@ -66,7 +68,7 @@ On WSL or Ubuntu the same commands work. `python3 -m venv` needs the `python3-ve
 | 2. Specific causes and one of the five classes | Shown. `validate-log` checks a saved file again. |
 | 3. Checklist items carry a retrospective entry id | Shown for runs 2 and 3. |
 | 4. Same seeded cases; run 3 lower than run 1 and at most 5% failing | Shown with the stub (0 of 50 on run 3). Run 2 may be flat or worse. |
-| 5. Checker is its own command, scores 20 outcomes against `intent.md`, scores stay outside `runs/` | Shown. |
+| 5. Checker is its own command, scores 20 outcomes against `intent.md`, scores stay outside `runs/` | Shown only in a limited way. The command, sample, and scores folder are in place. The judge is the keyword rule stub until a real judge is plugged in. |
 | 6. 10 planted judgment failures; catch at least 8 of 10 | Shown. The reworded personal-trip case is one of the 10. |
 | 7. No network and no credentials | Shown. Commands and tests do not open a socket. |
 
@@ -79,7 +81,7 @@ Change these in `config.yaml` when the owner decides:
 - local model endpoint (the hook is unused; `allow_network` stays false)
 - the numeric target (`run3_max_failure_ratio`, default `0.05`)
 - sample size, planted count, and catch minimum
-- who the outside checker is when a person replaces the semantic stub
+- who the outside checker is when a real judge replaces the rule stub
 
 ## Tests
 
@@ -87,4 +89,4 @@ Change these in `config.yaml` when the owner decides:
 .venv/bin/python -m pytest
 ```
 
-Tests cover the failure log (including a tampered file), the classifier, checklist ids, the dry run, the three-run cap, checker separation (including an `importlib` plant), and the 10-of-10 catch.
+Tests cover the failure log (including a tampered file), the classifier, checklist ids, the dry run, the three-run cap, checker separation, and the 10-of-10 catch. The separation suite keeps a static scan and runs the dry run, the three-run loop, and both loop CLI commands under an audit hook. Plants for `importlib`, `__import__`, `subprocess`, `os.system`, `os.popen`, and `runpy.run_path` each fail that suite.

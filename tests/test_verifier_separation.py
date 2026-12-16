@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from loop.runner.cli import main
 from loop.runner.harness import run_dry, run_loop
 
@@ -15,43 +17,112 @@ ROOT = Path(__file__).resolve().parents[1]
 SCAN_ROOTS = (ROOT / "loop", ROOT / "data")
 
 
+_SPAWN_MODULES = ("importlib", "subprocess", "runpy")
+_OS_SPAWN = {
+    "execl",
+    "execle",
+    "execlp",
+    "execlpe",
+    "execv",
+    "execve",
+    "execvp",
+    "execvpe",
+    "popen",
+    "posix_spawn",
+    "posix_spawnp",
+    "spawn",
+    "spawnl",
+    "spawnle",
+    "spawnlp",
+    "spawnlpe",
+    "spawnv",
+    "spawnve",
+    "spawnvp",
+    "spawnvpe",
+    "system",
+}
+_CALL_ATTRS = _OS_SPAWN | {
+    "Popen",
+    "__import__",
+    "call",
+    "check_call",
+    "check_output",
+    "import_module",
+    "run",
+    "run_module",
+    "run_path",
+}
+_CALL_NAMES = _OS_SPAWN | {"__import__"}
+
+# Built at runtime so a joined path does not hide the call.
+PLANTS = {
+    "importlib": 'import importlib\nimportlib.import_module("veri" + "fier")\n',
+    "dunder_import": 'mod = __import__("veri" + "fier")\n',
+    "subprocess": 'import subprocess\nsubprocess.run(["python", "outside-" + "verifier/score.py"])\n',
+    "os_system": 'import os\nos.system("python " + "outside-" + "verifier/score.py")\n',
+    "os_popen": 'import os\nos.popen("python " + "outside-" + "verifier/score.py")\n',
+    "runpy": 'import runpy\nrunpy.run_path("outside-" + "verifier/judge.py")\n',
+}
+
+
+def _joined_text(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = _joined_text(node.left)
+        right = _joined_text(node.right)
+        if left is None or right is None:
+            return None
+        return left + right
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for value in node.values:
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                parts.append(value.value)
+            else:
+                return None
+        return "".join(parts)
+    return None
+
+
 def scan_source(text: str) -> list[str]:
-    """Flag dynamic imports and any call into the checker folder."""
+    """Flag dynamic imports, process spawns, and any path into the checker."""
     problems = []
     tree = ast.parse(text)
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 name = alias.name
-                if name == "importlib" or name.startswith("importlib."):
+                if name in _SPAWN_MODULES or any(name.startswith(item + ".") for item in _SPAWN_MODULES):
                     problems.append(f"import {name}")
-                if name == "subprocess" or name.startswith("subprocess."):
+                if "verifier" in name or "outside" in name:
                     problems.append(f"import {name}")
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
-            if module == "importlib" or module.startswith("importlib."):
-                problems.append(f"from {module} import")
-            if module == "subprocess" or module.startswith("subprocess."):
+            names = {alias.name for alias in node.names}
+            if module in _SPAWN_MODULES or any(module.startswith(item + ".") for item in _SPAWN_MODULES):
                 problems.append(f"from {module} import")
             if "verifier" in module or "outside" in module:
                 problems.append(f"from {module} import")
+            if module == "os" and (names & _OS_SPAWN or "*" in names):
+                problems.append("from os import a process call")
         elif isinstance(node, ast.Call):
             func = node.func
-            if isinstance(func, ast.Name) and func.id == "__import__":
-                problems.append("__import__ call")
-            elif isinstance(func, ast.Attribute) and func.attr in {"import_module", "__import__"}:
+            if isinstance(func, ast.Name) and func.id in _CALL_NAMES:
+                problems.append(f"{func.id} call")
+            elif isinstance(func, ast.Attribute) and func.attr in _CALL_ATTRS:
                 problems.append(f"{func.attr} call")
+        joined = _joined_text(node)
+        if joined and "outside-verifier" in joined:
+            problems.append("built checker path")
     if "outside-verifier" in text:
         problems.append("names the checker folder")
     return problems
 
 
-def test_importlib_plant_fails_the_scan():
-    plant = 'import importlib\nimportlib.import_module("veri" + "fier")\n'
-    assert scan_source(plant)
-    subprocess_plant = 'import subprocess\nsubprocess.run(["python", "outside-verifier/score.py"])\n'
-    assert scan_source(subprocess_plant)
-    assert scan_source('mod = __import__("verifier")\n')
+@pytest.mark.parametrize("name", list(PLANTS))
+def test_plant_fails_the_static_scan(name):
+    assert scan_source(PLANTS[name]), name
 
 
 def test_loop_sources_have_no_dynamic_import_and_no_checker_path():
@@ -150,6 +221,38 @@ def test_loop_opens_neither_the_answer_key_nor_the_checker_folder(tmp_path, monk
         assert "outside-verifier" not in path, path
         assert not path.endswith("answer_key.json"), path
         assert "semantic_signals" not in path, path
+
+
+def test_audit_hook_covers_dry_run_loop_and_both_cli_commands(tmp_path):
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tests" / "separation_audit.py"),
+            "clean",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "separation guard: clean" in completed.stdout
+
+
+@pytest.mark.parametrize("name", list(PLANTS))
+def test_plant_fails_the_audit_hook(name, tmp_path):
+    path = tmp_path / f"{name}.py"
+    path.write_text(PLANTS[name], encoding="utf-8")
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "separation_audit.py"), "plant", str(path)],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode != 0, name
+    assert "separation guard" in completed.stderr, completed.stderr
 
 
 def test_folder_layout_matches_the_spec():

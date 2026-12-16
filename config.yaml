@@ -16,5 +16,7 @@ planted_judgment_count: 10
 catch_minimum: 8
 decision_node: deterministic-stub
 local_model_endpoint: http://127.0.0.1:11434/api/generate
+judge: rule-stub
+local_judge_endpoint: http://127.0.0.1:11434/api/generate
 answer_key: outside-verifier/answer_key.json
 scores_dir: outside-verifier/scores
