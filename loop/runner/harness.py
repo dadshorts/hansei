@@ -1,24 +1,24 @@
 """Run the workflow in batches and write a per-run result set.
 
-This module does not import or call the outside checker. Scoring against
-intent is a separate command.
+This module does not import the outside checker and does not open its files.
+Intent is published to intent.md before the first case is decided.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from checklist.carry import carry_forward, dump_checklist, load_checklist
 from data.generator import BATCH_CASES, FIXED_SEED, write_dataset
-from failure_log.logger import FailureLogger, read_jsonl, write_json, write_jsonl
-from retrospective.agent import write_retrospective
-from runner.decision import STUB_NAME, STUB_NOTICE, StubDecisionNode
-from runner.preflight import apply_preflight
-from runner.rules import batch_contexts, evaluate
-from workflow.load import load_policy
+from loop.checklist.carry import carry_forward, dump_checklist, load_checklist
+from loop.failure_log.logger import FailureLogger, read_failure_log, write_json, write_jsonl
+from loop.retrospective.agent import write_retrospective
+from loop.runner.decision import STUB_NAME, STUB_NOTICE, StubDecisionNode
+from loop.runner.preflight import apply_preflight
+from loop.runner.rules import batch_contexts, evaluate
+from loop.workflow.load import load_policy, publish_intent
 
-TEMPLATE = Path("checklist/template.yaml")
-WORKFLOW = Path("workflow/expense_approval.yaml")
+TEMPLATE = Path("loop/checklist/template.yaml")
+WORKFLOW = Path("loop/workflow/expense_approval.yaml")
 
 
 def _chunks(cases: list[dict], batch_size: int):
@@ -122,12 +122,14 @@ def run_once(
 
     write_jsonl(out_dir / "results.jsonl", results)
     write_jsonl(out_dir / "decision_trace.jsonl", traces)
+    # Loading the log re-validates every saved record before the retrospective.
+    read_failure_log(out_dir / "failures.jsonl")
     retrospective = write_retrospective(
         run_id, out_dir / "failures.jsonl", out_dir / "retrospective.json"
     )
     nxt, added = carry_forward(checklist, retrospective)
     dump_checklist(nxt, out_dir / "checklist_out.yaml")
-    failures = read_jsonl(out_dir / "failures.jsonl")
+    failures = read_failure_log(out_dir / "failures.jsonl")
     manifest = {
         "batch_count": batch_count,
         "batch_size": batch_size,
@@ -137,6 +139,8 @@ def run_once(
         "decision_node": node.name,
         "decision_node_kind": node.kind,
         "failure_count": len(failures),
+        "network": "none",
+        "outbound_calls": [],
         "outside_checker_called": False,
         "run_id": run_id,
         "seed": seed,
@@ -163,12 +167,14 @@ def run_dry(
     data_dir: Path = Path("data/generated"),
     workflow_path: Path = WORKFLOW,
     template_path: Path = TEMPLATE,
+    intent_path: Path = Path("intent.md"),
     seed: int = FIXED_SEED,
     batch_size: int = BATCH_CASES,
     node=None,
 ) -> dict:
-    """One batch from the fixed seed. Default size is exactly 50."""
-    cases = write_dataset(data_dir, workflow_path, seed=seed, count=BATCH_CASES)[0]
+    """Publish intent, then one batch from the fixed seed. Default size is 50."""
+    publish_intent(workflow_path, intent_path)
+    cases = write_dataset(data_dir, workflow_path, seed=seed, count=BATCH_CASES)
     policy = load_policy(workflow_path)
     checklist = load_checklist(template_path)
     summary = run_once(
@@ -187,6 +193,7 @@ def run_dry(
     summary["batch_size"] = batch_size
     summary["stub_notice"] = summary["manifest"]["stub_notice"]
     summary["decision_node"] = summary["manifest"]["decision_node"]
+    summary["intent_file"] = str(intent_path)
     return summary
 
 
@@ -197,19 +204,23 @@ def run_loop(
     data_dir: Path = Path("data/generated"),
     workflow_path: Path = WORKFLOW,
     template_path: Path = TEMPLATE,
+    intent_path: Path = Path("intent.md"),
     seed: int = FIXED_SEED,
     batch_size: int = BATCH_CASES,
+    run3_max_failure_ratio: float = 0.05,
     node=None,
 ) -> dict:
-    """Runs 1..N on the same seeded cases, carrying the checklist forward."""
+    """Publish intent, then runs 1..N on the same seeded cases."""
     if runs < 1:
         raise ValueError("runs must be at least 1")
-    cases = write_dataset(data_dir, workflow_path, seed=seed, count=BATCH_CASES)[0]
+    publish_intent(workflow_path, intent_path)
+    cases = write_dataset(data_dir, workflow_path, seed=seed, count=BATCH_CASES)
     policy = load_policy(workflow_path)
     checklist = load_checklist(template_path)
     out_dir = Path(out_dir)
     run_summaries = []
     carry = []
+    active = node or StubDecisionNode()
     for index in range(1, runs + 1):
         run_id = f"run_{index:02d}"
         summary = run_once(
@@ -220,7 +231,7 @@ def run_loop(
             out_dir=out_dir / run_id,
             batch_size=batch_size,
             seed=seed,
-            node=node,
+            node=active,
             workflow_name=policy["name"],
         )
         run_summaries.append(
@@ -233,7 +244,6 @@ def run_loop(
                 "run_id": run_id,
             }
         )
-        # Items added here are the checklist the following run will load.
         carry.append(
             {
                 "added": summary["added_checklist_ids"],
@@ -243,20 +253,25 @@ def run_loop(
         )
         checklist = load_checklist(out_dir / run_id / "checklist_out.yaml")
     counts = [item["failure_count"] for item in run_summaries]
-    decreased = all(earlier > later for earlier, later in zip(counts, counts[1:]))
+    case_count = len(cases)
+    run3_ratio = (counts[-1] / case_count) if case_count else 0.0
     payload = {
         "batch_size": batch_size,
         "carry_forward": carry,
-        "case_count": len(cases),
-        "decision_node": (node or StubDecisionNode()).name,
-        "decreased": decreased,
+        "case_count": case_count,
+        "decision_node": active.name,
         "failure_counts": counts,
+        "intent_file": str(intent_path),
+        "network": "none",
+        "outbound_calls": [],
         "outside_checker_called": False,
+        "run3_below_run1": counts[-1] < counts[0],
+        "run3_failure_ratio": run3_ratio,
+        "run3_max_failure_ratio": run3_max_failure_ratio,
+        "run3_within_cap": run3_ratio <= run3_max_failure_ratio,
         "runs": run_summaries,
         "seed": seed,
-        "stub_notice": STUB_NOTICE if (node or StubDecisionNode()).kind == "stub" else None,
+        "stub_notice": STUB_NOTICE if active.kind == "stub" else None,
     }
-    if payload["decision_node"] == STUB_NAME:
-        payload["stub_notice"] = STUB_NOTICE
     write_json(out_dir / "summary.json", payload)
     return payload

@@ -1,19 +1,20 @@
 """Turn a retrospective into the next run's pre-flight checklist.
 
-Items already on the checklist stay, in order. Each new cause code adds one
-item. Repeating the same cause does not add a duplicate item.
+Items already on the checklist stay, in order, including the retrospective
+entry id they already carry. Each new cause adds one item. That item carries
+the id of every retrospective finding it came from, and a single
+retrospective_entry_id for the first of those findings.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import yaml
 
-from retrospective.classify import CAUSE_CLASS
+from loop.retrospective.classify import CAUSE_CLASS
 
-# Specific checklist text for each cause the classifier knows.
 CAUSE_ITEMS = {
     "missing_required_field": {
         "id": "validate_required_fields",
@@ -87,6 +88,8 @@ class ChecklistItem:
     cause_code: str | None = None
     root_cause_class: str | None = None
     from_run: str | None = None
+    retrospective_entry_id: str | None = None
+    retrospective_entry_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -104,6 +107,7 @@ class Checklist:
 
 
 def _item_from_mapping(raw: dict) -> ChecklistItem:
+    entry_ids = list(raw.get("retrospective_entry_ids") or [])
     return ChecklistItem(
         id=raw["id"],
         control=raw["control"],
@@ -112,6 +116,8 @@ def _item_from_mapping(raw: dict) -> ChecklistItem:
         cause_code=raw.get("cause_code"),
         root_cause_class=raw.get("root_cause_class"),
         from_run=raw.get("from_run"),
+        retrospective_entry_id=raw.get("retrospective_entry_id"),
+        retrospective_entry_ids=entry_ids,
     )
 
 
@@ -148,26 +154,32 @@ def carry_forward(checklist: Checklist, retrospective: dict) -> tuple[Checklist,
         raise RuntimeError(
             f"checklist items and classifier codes diverged: missing {missing}, extra {extra}"
         )
-    items = [
-        ChecklistItem(**asdict(item))
-        for item in checklist.items
-    ]
+    items = [ChecklistItem(**asdict(item)) for item in checklist.items]
     known_causes = {item.cause_code for item in items if item.cause_code}
-    added: list[str] = []
-    from_run = retrospective["run_id"]
+    grouped: dict[str, list[dict]] = {}
+    order: list[str] = []
     for finding in retrospective["findings"]:
         cause_code = finding["cause_code"]
+        if cause_code not in grouped:
+            grouped[cause_code] = []
+            order.append(cause_code)
+        grouped[cause_code].append(finding)
+    added: list[str] = []
+    from_run = retrospective["run_id"]
+    for cause_code in order:
         if cause_code in known_causes:
             continue
+        findings = grouped[cause_code]
         spec = CAUSE_ITEMS.get(cause_code)
         if spec is None:
+            raise ValueError(f"no checklist item defined for cause code {cause_code!r}")
+        entry_ids = [finding["id"] for finding in findings]
+        if not entry_ids:
+            raise ValueError(f"{cause_code} produced a checklist item with no retrospective id")
+        root_class = findings[0]["root_cause_class"]
+        if spec["root_cause_class"] != root_class:
             raise ValueError(
-                f"no checklist item defined for cause code {cause_code!r}"
-            )
-        if spec["root_cause_class"] != finding["root_cause_class"]:
-            raise ValueError(
-                f"{cause_code} is class {finding['root_cause_class']}, "
-                f"checklist expects {spec['root_cause_class']}"
+                f"{cause_code} is class {root_class}, checklist expects {spec['root_cause_class']}"
             )
         items.append(
             ChecklistItem(
@@ -176,8 +188,10 @@ def carry_forward(checklist: Checklist, retrospective: dict) -> tuple[Checklist,
                 text=spec["text"],
                 source="retrospective",
                 cause_code=cause_code,
-                root_cause_class=finding["root_cause_class"],
+                root_cause_class=root_class,
                 from_run=from_run,
+                retrospective_entry_id=entry_ids[0],
+                retrospective_entry_ids=entry_ids,
             )
         )
         known_causes.add(cause_code)

@@ -36,6 +36,7 @@ JSON object:
   "classifier": "model-or-fallback-name",
   "findings": [
     {
+      "id": "run_01-F001",
       "case_id": "EXP-0001",
       "cause_code": "bad_field_mapping",
       "cause": "the specific cause copied from the log",
@@ -45,8 +46,10 @@ JSON object:
 }
 ```
 
+`id` is stable: the run id, then `-F`, then the 1-based position in the failure log. A checklist item that comes from a finding copies that id.
+
 ## Offline fallback
 
 When no local model is configured, do not call the network. The deterministic
-classifier in `retrospective/classify.py` is the fallback and is what the
+classifier in `loop/retrospective/classify.py` is the fallback and is what the
 scaffold runs. It reads the same log and applies the same one-class rule.

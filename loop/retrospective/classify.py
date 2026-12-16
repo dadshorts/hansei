@@ -1,7 +1,7 @@
 """Deterministic offline classifier.
 
 This is the fallback that lets the loop run without a model. A later local
-model should follow retrospective/prompt.md and return the same shape:
+model should follow loop/retrospective/prompt.md and return the same shape:
 exactly one class per failure, chosen from the five names below.
 """
 

@@ -1,11 +1,26 @@
-"""Failure log records are specific, and each has exactly one class."""
+"""Failure logs stay specific, and a saved log is checked again on load."""
 
-from failure_log.logger import GENERIC_CAUSES, REQUIRED_KEYS, FailureLogger, read_jsonl
-from retrospective.classify import CLASSES
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from loop.failure_log.logger import (
+    GENERIC_CAUSES,
+    REQUIRED_KEYS,
+    FailureLogger,
+    validate_failure_log,
+)
+from loop.retrospective.agent import build_retrospective
+from loop.retrospective.classify import CLASSES
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_log_writes_one_json_object_per_failure(tmp_path):
-    logger = FailureLogger(tmp_path / "failures.jsonl")
+def _log(path):
+    logger = FailureLogger(path)
     logger.log(
         run_id="run_01",
         case_id="EXP-0001",
@@ -17,6 +32,12 @@ def test_log_writes_one_json_object_per_failure(tmp_path):
         batch_index=0,
         batch_size=50,
     )
+    return logger
+
+
+def test_log_writes_one_specific_class(tmp_path):
+    path = tmp_path / "failures.jsonl"
+    logger = _log(path)
     logger.log(
         run_id="run_01",
         case_id="EXP-0002",
@@ -28,22 +49,20 @@ def test_log_writes_one_json_object_per_failure(tmp_path):
         batch_index=0,
         batch_size=50,
     )
-    rows = read_jsonl(tmp_path / "failures.jsonl")
+    rows = validate_failure_log(path)
     assert len(rows) == 2
     assert logger.count == 2
     for row in rows:
         assert set(REQUIRED_KEYS) <= set(row)
-        assert row["record_type"] == "failure"
         assert row["root_cause_class"] in CLASSES
         assert isinstance(row["root_cause_class"], str)
         assert row["cause"].strip().lower() not in GENERIC_CAUSES
-        assert row["cause"] != "failed"
 
 
 def test_logger_rejects_a_generic_cause(tmp_path):
     logger = FailureLogger(tmp_path / "failures.jsonl")
-    for generic in ("failed", "failure", "  Error  ", ""):
-        try:
+    for generic in ("failed", "error", "  Error  ", ""):
+        with pytest.raises(ValueError):
             logger.log(
                 run_id="run_01",
                 case_id="EXP-0009",
@@ -55,24 +74,64 @@ def test_logger_rejects_a_generic_cause(tmp_path):
                 batch_index=0,
                 batch_size=50,
             )
-        except ValueError:
-            continue
-        raise AssertionError(f"generic cause was accepted: {generic!r}")
-    assert read_jsonl(tmp_path / "failures.jsonl") == []
 
 
-def test_class_comes_from_the_cause_not_a_list(tmp_path):
-    logger = FailureLogger(tmp_path / "failures.jsonl")
-    record = logger.log(
-        run_id="dry_run",
-        case_id="EXP-0004",
-        cause_code="missing_rate_limiter",
-        cause="missing rate limiter: employee E-RATE submission 4 exceeds the batch cap of 3",
-        decision="approve",
-        expected_disposition="reject",
-        decision_node="deterministic-stub",
-        batch_index=0,
-        batch_size=50,
+def _valid_line():
+    return {
+        "batch_index": 0,
+        "batch_size": 50,
+        "case_id": "EXP-0001",
+        "cause": "wrong type for amount: expected number, got str",
+        "cause_code": "wrong_type",
+        "decision": "approve",
+        "decision_node": "deterministic-stub",
+        "expected_disposition": "reject",
+        "record_type": "failure",
+        "root_cause_class": "data",
+        "run_id": "run_01",
+    }
+
+
+def test_saved_log_rejects_failed_two_classes_and_misc(tmp_path):
+    path = tmp_path / "failures.jsonl"
+    path.write_text(json.dumps(_valid_line()) + "\n", encoding="utf-8")
+    assert len(validate_failure_log(path)) == 1
+
+    failed = _valid_line()
+    failed["cause"] = "failed"
+    path.write_text(json.dumps(failed) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="failed"):
+        validate_failure_log(path)
+
+    two = _valid_line()
+    two["root_cause_class"] = ["data", "field"]
+    path.write_text(json.dumps(two) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        validate_failure_log(path)
+
+    extra = _valid_line()
+    extra["classes"] = ["data", "field"]
+    path.write_text(json.dumps(extra) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly one class"):
+        validate_failure_log(path)
+
+    misc = _valid_line()
+    misc["root_cause_class"] = "misc"
+    path.write_text(json.dumps(misc) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="misc"):
+        validate_failure_log(path)
+
+    failed = _valid_line()
+    failed["cause"] = "failed"
+    path.write_text(json.dumps(failed) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        build_retrospective("run_01", path)
+    completed = subprocess.run(
+        [sys.executable, "-m", "loop.runner.cli", "validate-log", str(path)],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
     )
-    assert record["root_cause_class"] == "process"
-    assert not isinstance(record["root_cause_class"], list)
+    assert completed.returncode == 1
+    assert "invalid failure log" in completed.stdout

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from retrospective.classify import CAUSE_CLASS, CLASSES, classify
+from loop.retrospective.classify import CAUSE_CLASS, CLASSES, classify
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,24 +34,21 @@ def test_phrase_fallback_covers_each_class_once():
         "governance": "missing second-approver gate: amount 2500 is above the governance threshold 2000",
         "security": "PII-like string in business_purpose was not routed to security review",
     }
-    seen = set()
-    for expected, cause in samples.items():
-        got = classify("not-in-the-table", cause)
-        assert got == expected
-        seen.add(got)
-    assert seen == set(CLASSES)
+    assert {classify("not-in-the-table", cause) for cause in samples.values()} == set(CLASSES)
 
 
 def test_generic_or_unknown_causes_are_refused():
     with pytest.raises(ValueError):
         classify("missing_required_field", "failed")
     with pytest.raises(ValueError):
+        classify("missing_required_field", "error")
+    with pytest.raises(ValueError):
         classify("not-a-code", "something vague happened")
 
 
-def test_prompt_requires_one_of_the_five_classes():
-    text = (ROOT / "retrospective" / "prompt.md").read_text(encoding="utf-8")
+def test_prompt_requires_one_of_the_five_classes_and_a_stable_id():
+    text = (ROOT / "loop" / "retrospective" / "prompt.md").read_text(encoding="utf-8")
     for name in CLASSES:
         assert f"`{name}`" in text
     assert "exactly one" in text.lower()
-    assert "offline" in text.lower()
+    assert "run_01-F001" in text

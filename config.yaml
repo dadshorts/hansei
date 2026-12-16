@@ -1,0 +1,20 @@
+# Spec defaults. Change them here. The loop reads the run settings.
+# The outside checker reads the sample size, the catch minimum, and the
+# score location. It does not take those numbers from the loop.
+name: Hansei
+workflow_file: loop/workflow/expense_approval.yaml
+checklist_template: loop/checklist/template.yaml
+intent_file: intent.md
+data_source: faker
+seed: 20261216
+batch_size: 50
+case_count: 50
+runs: 3
+run3_max_failure_ratio: 0.05
+sample_size: 20
+planted_judgment_count: 10
+catch_minimum: 8
+decision_node: deterministic-stub
+local_model_endpoint: http://127.0.0.1:11434/api/generate
+answer_key: outside-verifier/answer_key.json
+scores_dir: outside-verifier/scores

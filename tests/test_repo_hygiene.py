@@ -5,16 +5,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BANNED = "Sky" + "net"
 TEXT_SUFFIXES = {".py", ".md", ".yml", ".yaml", ".toml", ".txt", ".json"}
-SKIP = {".git", ".venv", ".pytest_cache", "__pycache__", "runs", "data/generated"}
+SKIP = {".git", ".venv", ".pytest_cache", "__pycache__", "runs"}
 
 
-def test_repo_text_does_not_use_the_disallowed_name():
-    hits = []
+def _files():
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue
         if any(part in SKIP or part.startswith(".venv") for part in path.parts):
             continue
+        if "generated" in path.parts:
+            continue
+        yield path
+
+
+def test_repo_text_does_not_use_the_disallowed_name():
+    hits = []
+    for path in _files():
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in {".gitignore"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -26,10 +33,8 @@ def test_repo_text_does_not_use_the_disallowed_name():
 def test_repo_has_no_private_key_material():
     hits = []
     marker = "BEGIN " + "PRIVATE KEY"
-    for path in ROOT.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
-            continue
-        if any(part in SKIP for part in path.parts):
+    for path in _files():
+        if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
         if marker in path.read_text(encoding="utf-8", errors="ignore"):
             hits.append(str(path.relative_to(ROOT)))

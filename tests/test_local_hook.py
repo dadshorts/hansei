@@ -2,14 +2,14 @@
 
 from pathlib import Path
 
-from checklist.carry import load_checklist
-from runner.decision import LocalHttpDecisionNode
+from loop.checklist.carry import load_checklist
+from loop.runner.decision import LocalHttpDecisionNode
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_local_hook_builds_a_request_and_does_not_call_out():
-    checklist = load_checklist(ROOT / "checklist" / "template.yaml")
+    checklist = load_checklist(ROOT / "loop" / "checklist" / "template.yaml")
     node = LocalHttpDecisionNode()
     case = {
         "expense_id": "EXP-0001",

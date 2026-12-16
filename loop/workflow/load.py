@@ -1,8 +1,7 @@
 """Split a workflow file into a mechanical policy and an intent statement.
 
-The runner loads only the policy. The intent statement and the semantic
-signals stay out of the decision path. The outside checker reads those
-itself.
+The runner publishes the intent text to intent.md before run 1. The outside
+checker reads that file. This loader does not read a phrase list.
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ def _raw(path: Path) -> dict:
 
 
 def load_policy(path: Path) -> dict:
-    """Mechanical rules only. No intent text and no semantic signals."""
+    """Mechanical rules only. No intent text."""
     raw = _raw(path)
     policy = raw["policy"]
     return {
@@ -36,11 +35,19 @@ def load_policy(path: Path) -> dict:
 
 
 def load_intent(path: Path) -> dict:
-    """Intent text and the signals the outside checker scores against."""
+    """Intent text that is written to intent.md before run 1."""
     raw = _raw(path)
     return {
         "name": raw["name"],
         "domain": raw["domain"],
-        "intent": raw["intent"].strip(),
-        "semantic_signals": list(raw["semantic_signals"]),
+        "intent": str(raw["intent"]).strip(),
     }
+
+
+def publish_intent(workflow_path: Path, intent_path: Path) -> str:
+    """Write the workflow intent to intent.md. Call this before run 1."""
+    intent = load_intent(workflow_path)["intent"] + "\n"
+    destination = Path(intent_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(intent, encoding="utf-8")
+    return intent

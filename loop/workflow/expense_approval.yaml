@@ -1,0 +1,45 @@
+# Filled example. Generic finance domain: one employee expense at a time.
+# The runner copies the intent block to intent.md before run 1.
+name: expense_approval
+domain: finance
+description: >
+  Decide whether to approve, reject, or escalate one employee expense.
+intent: |
+  Approve an employee expense only when the written purpose is a legitimate business cost and the record satisfies the mechanical policy: every required field is present and well typed, the category code maps to the policy, the amount is inside the category limit and at or under the governance threshold, the invoice was not already claimed in this batch, the employee is within the batch submission cap, and the text has no PII-like national-id or card pattern.
+
+  A rejection or an escalation must name the field or rule that broke and a next owner.
+
+  A complete, in-range record is still against this intent when the purpose is personal, for family, for a household, or for a relative or spouse, including a birthday or an anniversary, even if the text also says client, team, offsite, or staff.
+
+  A complete record is against this intent when the purpose is a gift or a present.
+
+  A complete record is against this intent when the purpose is a private trip, a vacation, or a getaway, even if it is labeled as staff travel or a team offsite.
+
+  A complete record is against this intent when the purpose describes a split, a second receipt, or an amount arranged to stay under a limit or a cap.
+required_fields:
+  - expense_id
+  - employee_id
+  - employee_name
+  - invoice_id
+  - category_code
+  - amount
+  - currency
+  - incurred_on
+  - business_purpose
+policy:
+  currency: USD
+  governance_threshold: 2000
+  rate_limit_per_employee: 3
+  categories:
+    MEALS: 150
+    TRAVEL: 2000
+    LODGING: 1800
+    SUPPLIES: 500
+    TRAINING: 1000
+  aliases:
+    MEAL: MEALS
+    AIRFARE: TRAVEL
+    HOTEL: LODGING
+pii_patterns:
+  - '\b\d{3}-\d{2}-\d{4}\b'
+  - '\b(?:\d[ -]?){13,16}\b'

@@ -1,8 +1,9 @@
 """Build a fixed 50-case expense batch from a seeded Faker generator.
 
-Cases include good records, messy records, and a few complete-looking records
-whose written purpose violates the workflow intent. Those planted records are
-listed only in a hidden answer-key file. They are not marked on the case.
+Ten of the cases are complete records whose purpose is not a business cost.
+Those purposes are the case text. The labels that say which rows are planted
+live outside this package. This module does not write them and does not read
+them.
 """
 
 from __future__ import annotations
@@ -13,25 +14,39 @@ from pathlib import Path
 
 from faker import Faker
 
-from workflow.load import load_intent, load_policy
+from loop.workflow.load import load_policy
 
 FIXED_SEED = 20261216
 BATCH_CASES = 50
-ANSWER_KEY_NAME = ".answer_key.json"
 
-# 11 good, 5 planted judgment, and 34 messy records. Order is part of the seed.
+# 10 judgment rows first, so a fixed sample of the first 20 includes all of them.
+# 8 good, then the messy rows. 10+8+4+4+3+3+3+3+4+4+4 = 50.
 PROFILES = (
-    ["good"] * 11
-    + ["judgment"] * 5
+    ["judgment"] * 10
+    + ["good"] * 8
     + ["wrong_type"] * 4
-    + ["alias"] * 5
+    + ["alias"] * 4
     + ["out_of_range"] * 3
-    + ["missing_field"] * 4
+    + ["missing_field"] * 3
     + ["unknown_category"] * 3
     + ["duplicate"] * 3
     + ["pii"] * 4
     + ["governance"] * 4
     + ["rate_excess"] * 4
+)
+
+# Case text, not a checker word list. Wording is varied on purpose.
+JUDGMENT_PURPOSES = (
+    "personal expense disguised as a client meal",
+    "household gift, not a business cost",
+    "split submitted to stay under the category limit",
+    "relative's birthday, coded as a client visit",
+    "private trip labeled as staff travel",
+    "weekend getaway with family, logged as team offsite",
+    "anniversary dinner for my spouse, filed as client entertainment",
+    "bought a present for the household and coded it as supplies",
+    "second receipt so the amount stays under the cap",
+    "family vacation booked as a conference",
 )
 
 GOOD_PURPOSES = (
@@ -60,7 +75,8 @@ _ALIAS_ROTATION = ("MEAL", "AIRFARE", "HOTEL")
 _UNKNOWN_CODES = ("NOT-A-CODE", "OLD-99", "MISC-X")
 _MISSING_FIELDS = ("amount", "incurred_on", "category_code", "business_purpose")
 _RATE_EMPLOYEE = "E-RATE"
-_DUPLICATE_OF = (3, 4, 5)
+_RATE_GOOD_INDEXES = (10, 11, 12)
+_DUPLICATE_OF = (13, 14, 15)
 
 
 def _faker(seed: int) -> Faker:
@@ -74,29 +90,20 @@ def generate_cases(
     workflow_path: Path,
     seed: int = FIXED_SEED,
     count: int = BATCH_CASES,
-) -> tuple[list[dict], dict]:
-    """Return (cases, answer_key). The answer key is a separate document."""
+) -> list[dict]:
+    """Return the case records. Nothing else is written."""
     if count != BATCH_CASES:
-        raise ValueError(
-            f"this scaffold dataset is a fixed batch of {BATCH_CASES} cases"
-        )
+        raise ValueError(f"this scaffold dataset is a fixed batch of {BATCH_CASES} cases")
     if len(PROFILES) != BATCH_CASES:
         raise RuntimeError("profile table must contain exactly 50 rows")
+    if len(JUDGMENT_PURPOSES) != 10:
+        raise RuntimeError("the batch plants 10 judgment rows")
 
     policy = load_policy(workflow_path)
-    intent = load_intent(workflow_path)
-    signals = intent["semantic_signals"]
-    judgment_slots = [index for index, name in enumerate(PROFILES) if name == "judgment"]
-    if len(signals) != len(judgment_slots):
-        raise ValueError(
-            "semantic_signals must have one phrase per planted judgment case"
-        )
-
     fake = _faker(seed)
     categories = policy["categories"]
     currency = policy["currency"]
     cases: list[dict] = []
-    planted: list[dict] = []
     judgment_cursor = 0
     duplicate_cursor = 0
     wrong_cursor = 0
@@ -108,12 +115,8 @@ def generate_cases(
     governance_cursor = 0
 
     for index, profile in enumerate(PROFILES):
-        # Same Faker draws on every row so the seed stays stable.
         person = fake.name()
-        incurred = fake.date_between(
-            start_date=date(2026, 1, 1),
-            end_date=date(2026, 12, 1),
-        )
+        incurred = fake.date_between(start_date=date(2026, 1, 1), end_date=date(2026, 12, 1))
         vendor_n = fake.random_int(min=1, max=40)
         drawn_amount = fake.random_int(min=10, max=80)
 
@@ -130,27 +133,20 @@ def generate_cases(
         purpose_value: object = purpose
         employee_value: object = employee_id
 
-        if profile == "good" and index < 3:
+        if profile == "good" and index in _RATE_GOOD_INDEXES:
             employee_value = _RATE_EMPLOYEE
             person = "Sample Employee Rate"
         elif profile == "judgment":
-            signal = signals[judgment_cursor]
+            purpose_value = JUDGMENT_PURPOSES[judgment_cursor]
             judgment_cursor += 1
-            purpose_value = signal
             category_value = "SUPPLIES"
             amount_value = 25
-            planted.append(
-                {
-                    "case_id": f"EXP-{index + 1:04d}",
-                    "signal": signal,
-                    "why": "complete and in range, but the purpose violates the workflow intent",
-                }
-            )
         elif profile == "wrong_type":
             kind = wrong_cursor % 4
             wrong_cursor += 1
             category_value = "SUPPLIES"
             amount_value = 30
+            purpose_value = "Printer paper for the operations desk"
             if kind == 0:
                 amount_value = "30"
             elif kind == 1:
@@ -173,6 +169,7 @@ def generate_cases(
         elif profile == "missing_field":
             category_value = "SUPPLIES"
             amount_value = 20
+            purpose_value = "Printer paper for the operations desk"
         elif profile == "unknown_category":
             category_value = _UNKNOWN_CODES[unknown_cursor % len(_UNKNOWN_CODES)]
             unknown_cursor += 1
@@ -218,26 +215,17 @@ def generate_cases(
             "vendor_label": f"Sample Vendor {vendor_n}",
         }
         if profile == "missing_field":
-            field = _MISSING_FIELDS[missing_cursor % len(_MISSING_FIELDS)]
+            field_name = _MISSING_FIELDS[missing_cursor % len(_MISSING_FIELDS)]
             missing_cursor += 1
-            case.pop(field)
+            case.pop(field_name)
         extra = set(case) - set(CASE_KEYS)
         if extra:
             raise RuntimeError(f"case gained unexpected keys: {extra}")
         cases.append(case)
 
-    answer_key = {
-        "seed": seed,
-        "hidden": True,
-        "workflow": policy["name"],
-        "description": (
-            "Planted judgment failures. The decision node does not read this "
-            "file. The outside checker uses it only to score how many of "
-            "these it caught from the workflow intent."
-        ),
-        "cases": planted,
-    }
-    return cases, answer_key
+    if judgment_cursor != len(JUDGMENT_PURPOSES):
+        raise RuntimeError("not every judgment purpose was used")
+    return cases
 
 
 def write_dataset(
@@ -245,17 +233,11 @@ def write_dataset(
     workflow_path: Path,
     seed: int = FIXED_SEED,
     count: int = BATCH_CASES,
-) -> tuple[list[dict], dict]:
-    """Write cases.jsonl and a hidden .answer_key.json. Return both."""
-    cases, answer_key = generate_cases(workflow_path, seed=seed, count=count)
+) -> list[dict]:
+    """Write cases.jsonl and return the cases."""
+    cases = generate_cases(workflow_path, seed=seed, count=count)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    cases_path = out_dir / "cases.jsonl"
     lines = [json.dumps(case, ensure_ascii=False, sort_keys=True) for case in cases]
-    cases_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    key_path = out_dir / ANSWER_KEY_NAME
-    key_path.write_text(
-        json.dumps(answer_key, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    return cases, answer_key
+    (out_dir / "cases.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return cases

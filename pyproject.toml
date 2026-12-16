@@ -1,7 +1,7 @@
 [project]
 name = "hansei"
 version = "0.1.0"
-description = "Local scaffold for a self-improving workflow loop"
+description = "Local scaffold for one workflow loop and an outside checker"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

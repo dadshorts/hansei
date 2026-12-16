@@ -1,14 +1,13 @@
 # Workflow template. Copy this file and replace every REPLACE_ value.
-# The filled example is workflow/expense_approval.yaml.
-# The intent text is what the outside checker scores outcomes against.
+# The filled example is loop/workflow/expense_approval.yaml.
+# The runner copies the intent block to intent.md before run 1.
 name: REPLACE_WITH_WORKFLOW_NAME
 domain: REPLACE_WITH_DOMAIN
 description: >
   REPLACE_WITH_ONE_PARAGRAPH. What decision does this workflow make?
 intent: |
   REPLACE_WITH_INTENT. State what a correct outcome is, in plain language.
-  Include what must be rejected or escalated, and what a complete-looking
-  record can still get wrong. The outside checker scores against this text.
+  Include what a complete-looking record can still get wrong.
 required_fields:
   - REPLACE_WITH_FIELD
 policy:
@@ -18,7 +17,5 @@ policy:
   categories:
     REPLACE_WITH_CATEGORY: 0
   aliases: {}
-semantic_signals:
-  - REPLACE_WITH_A_PURPOSE_PHRASE_THAT_SHOULD_NOT_BE_APPROVED
 pii_patterns:
   - '\b\d{3}-\d{2}-\d{4}\b'

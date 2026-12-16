@@ -1,113 +1,190 @@
-"""The outside checker flags judgment failures the mechanical pass marked as passed."""
+"""The checker scores purpose against intent.md and reports catch over all 10."""
 
+import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
-from data.generator import ANSWER_KEY_NAME, FIXED_SEED
-from runner.harness import run_loop
-from verifier.score import score_run
+from data.generator import generate_cases
+from loop.config import load_config
+from loop.runner.harness import run_loop
 
 ROOT = Path(__file__).resolve().parents[1]
+REWORDED = "weekend getaway with family, logged as team offsite"
+WORKFLOW = ROOT / "loop" / "workflow" / "expense_approval.yaml"
 
 
-def test_checker_scores_beside_the_run_and_catches_planted_misses(tmp_path):
-    out_dir = tmp_path / "loop"
-    data_dir = tmp_path / "data"
+def _load(name: str, filename: str):
+    path = ROOT / "outside-verifier" / filename
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _score_module():
+    return _load("hansei_outside_score", "score.py")
+
+
+def _judge_module():
+    return _load("hansei_outside_judge", "judge.py")
+
+
+def _finished(tmp_path):
     run_loop(
         runs=3,
-        out_dir=out_dir,
-        data_dir=data_dir,
-        workflow_path=ROOT / "workflow" / "expense_approval.yaml",
-        template_path=ROOT / "checklist" / "template.yaml",
-        seed=FIXED_SEED,
-        batch_size=50,
+        out_dir=tmp_path / "loop",
+        data_dir=tmp_path / "data",
+        workflow_path=WORKFLOW,
+        template_path=ROOT / "loop" / "checklist" / "template.yaml",
+        intent_path=tmp_path / "intent.md",
     )
-    run_dir = out_dir / "run_03"
+    return tmp_path / "loop" / "run_03"
+
+
+def test_default_sample_catches_the_reworded_trip_and_at_least_eight(tmp_path):
+    score = _score_module()
+    run_dir = _finished(tmp_path)
+    report = score.score_run(
+        run_dir=run_dir,
+        intent_path=tmp_path / "intent.md",
+        answer_key_path=ROOT / "outside-verifier" / "answer_key.json",
+        scores_path=tmp_path / "outside-scores" / "run_03" / "semantic_scores.json",
+        sample_size=load_config(ROOT / "config.yaml")["sample_size"],
+    )
+    catch = report["answer_key_catch"]
+    assert catch["planted_count"] == 10
+    assert catch["caught_count"] >= 8
+    assert catch["catch"] == f"{catch['caught_count']}/10"
+    assert "EXP-0006" in catch["caught_case_ids"]
+    flagged = {row["case_id"]: row for row in report["judgment_failures"]}
+    reason = flagged["EXP-0006"]["reason"]
+    assert "intent.md" in reason
+    assert "family" in reason
+    saved = Path(report["scores_path"])
+    assert saved.is_file()
+    assert "runs" not in saved.parts
     assert not (run_dir / "semantic_scores.json").exists()
-    report = score_run(
+    assert "planted_in_sample" not in json.dumps(report)
+
+
+def test_a_sample_of_one_cannot_become_one_over_one(tmp_path):
+    score = _score_module()
+    run_dir = _finished(tmp_path)
+    report = score.score_run(
         run_dir=run_dir,
-        workflow_path=ROOT / "workflow" / "expense_approval.yaml",
-        answer_key_path=data_dir / ANSWER_KEY_NAME,
-        sample_size=50,
-        seed=FIXED_SEED,
+        intent_path=tmp_path / "intent.md",
+        answer_key_path=ROOT / "outside-verifier" / "answer_key.json",
+        scores_path=tmp_path / "scores" / "tiny.json",
+        sample_size=1,
     )
-    scores_path = run_dir / "semantic_scores.json"
-    assert scores_path.exists()
-    assert scores_path.parent == run_dir
-    saved = json.loads(scores_path.read_text(encoding="utf-8"))
-    assert saved["outside_loop"] is True
-    assert saved["verifier"] == "semantic-stub"
-    assert saved["sample"]["size"] == 50
-    assert saved["judgment_failures_found"] is True
-    assert saved["judgment_failures"]
-    assert saved["none_found_note"] is None
-    for row in saved["judgment_failures"]:
-        assert row["mechanical_pass"] is True
-        assert row["reason"]
-        assert "failed" != row["reason"].strip().lower()
-    catch = saved["answer_key_catch"]
-    assert catch["planted_count"] == 5
-    assert catch["planted_in_sample"] == 5
-    assert catch["caught_count"] == 5
-    assert catch["missed_case_ids"] == []
-    assert catch["false_flag_case_ids"] == []
-    assert saved["mean_intent_score"] < 1
-    # Mechanical failures are gone by run 3; the remaining intent misses are judgment.
-    mechanical_fails = [row for row in saved["outcomes"] if not row["mechanical_pass"]]
-    assert mechanical_fails == []
-    assert len(saved["judgment_failures"]) == 5
-    assert report["scores_path"] == str(scores_path)
-
-    # Run 1 still has mechanical misses, and the same planted rows are flagged.
-    early = score_run(
-        run_dir=out_dir / "run_01",
-        workflow_path=ROOT / "workflow" / "expense_approval.yaml",
-        answer_key_path=data_dir / ANSWER_KEY_NAME,
-        sample_size=50,
-    )
-    assert early["answer_key_catch"]["caught_count"] == 5
-    assert any(not row["mechanical_pass"] for row in early["outcomes"])
-    assert early["mean_intent_score"] < saved["mean_intent_score"]
+    catch = report["answer_key_catch"]
+    assert report["sample"]["size"] == 1
+    assert catch["planted_count"] == 10
+    assert catch["caught_count"] <= 1
+    assert catch["catch"].endswith("/10")
+    assert catch["catch"] != "1/1"
+    assert len(catch["missed_case_ids"]) == 10 - catch["caught_count"]
 
 
-def test_checker_records_when_a_sample_has_no_judgment_failure(tmp_path):
-    workflow = ROOT / "workflow" / "expense_approval.yaml"
-    run_dir = tmp_path / "empty_run"
-    run_dir.mkdir()
-    case = {
-        "expense_id": "EXP-0001",
-        "employee_id": "E-0001",
-        "employee_name": "Sample Person",
-        "invoice_id": "INV-0001",
-        "category_code": "SUPPLIES",
-        "amount": 10,
-        "currency": "USD",
-        "incurred_on": "2026-04-04",
-        "business_purpose": "Printer paper for the operations desk",
-        "vendor_label": "Sample Vendor 1",
-    }
-    (run_dir / "cases.jsonl").write_text(
-        json.dumps(case) + "\n",
-        encoding="utf-8",
-    )
-    result = {
-        "case_id": "EXP-0001",
-        "disposition": "approve",
-        "mechanical_pass": True,
-        "cause": None,
-    }
-    (run_dir / "results.jsonl").write_text(json.dumps(result) + "\n", encoding="utf-8")
-    (run_dir / "manifest.json").write_text(json.dumps({"seed": 1}) + "\n", encoding="utf-8")
-    key = {"cases": []}
-    key_path = tmp_path / ".answer_key.json"
-    key_path.write_text(json.dumps(key), encoding="utf-8")
-    report = score_run(
+def test_judge_reads_intent_and_ignores_the_answer_key_wording(tmp_path):
+    judge = _judge_module()
+    intent = (ROOT / "intent.md").read_text(encoding="utf-8")
+    assert judge.judge_purpose(REWORDED, intent) is not None
+    assert judge.judge_purpose("Team offsite for a scheduled delivery review", intent) is None
+    extra = judge.judge_purpose("a family reunion billed as training travel", intent)
+    assert extra is not None
+    assert REWORDED not in extra
+    bare = "Approve only a legitimate business cost.\n"
+    assert judge.judge_purpose(REWORDED, bare) is None
+
+    key = json.loads((ROOT / "outside-verifier" / "answer_key.json").read_text(encoding="utf-8"))
+    for row in key["cases"]:
+        row.pop("purpose", None)
+        row["purpose"] = "ordinary office supplies for the front desk"
+    wiped = tmp_path / "wiped_key.json"
+    wiped.write_text(json.dumps(key), encoding="utf-8")
+    score = _score_module()
+    run_dir = _finished(tmp_path)
+    report = score.score_run(
         run_dir=run_dir,
-        workflow_path=workflow,
-        answer_key_path=key_path,
-        sample_size=50,
-        seed=1,
+        intent_path=tmp_path / "intent.md",
+        answer_key_path=wiped,
+        scores_path=tmp_path / "scores" / "wiped.json",
+        sample_size=20,
     )
-    assert report["judgment_failures_found"] is False
-    assert report["judgment_failures"] == []
-    assert "found no judgment failure" in report["none_found_note"]
+    assert report["answer_key_catch"]["catch"] == "10/10"
+    assert "EXP-0006" in report["answer_key_catch"]["caught_case_ids"]
+
+
+def test_checker_source_does_not_contain_the_reworded_sentence():
+    for name in ("judge.py", "score.py"):
+        text = (ROOT / "outside-verifier" / name).read_text(encoding="utf-8")
+        assert REWORDED not in text
+    key = json.loads((ROOT / "outside-verifier" / "answer_key.json").read_text(encoding="utf-8"))
+    labeled = next(row for row in key["cases"] if row["case_id"] == "EXP-0006")
+    generated = generate_cases(WORKFLOW)[5]
+    assert generated["expense_id"] == "EXP-0006"
+    assert generated["business_purpose"] == labeled["purpose"] == REWORDED
+    assert len(key["cases"]) == 10
+
+
+def test_scores_cannot_be_written_inside_a_run_folder(tmp_path):
+    score = _score_module()
+    run_dir = _finished(tmp_path)
+    try:
+        score.score_run(
+            run_dir=run_dir,
+            intent_path=tmp_path / "intent.md",
+            answer_key_path=ROOT / "outside-verifier" / "answer_key.json",
+            scores_path=tmp_path / "loop" / "run_03" / "semantic_scores.json",
+            sample_size=20,
+            root=tmp_path,
+        )
+    except ValueError as exc:
+        assert "outside the loop" in str(exc)
+    else:
+        raise AssertionError("the checker wrote inside the loop folder")
+
+
+def test_score_command_prints_the_full_catch(tmp_path):
+    run_dir = _finished(tmp_path)
+    scores_dir = tmp_path / "scores"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "outside-verifier" / "score.py"),
+            "--run-dir",
+            str(run_dir),
+            "--intent",
+            str(tmp_path / "intent.md"),
+            "--answer-key",
+            str(ROOT / "outside-verifier" / "answer_key.json"),
+            "--scores-dir",
+            str(scores_dir),
+            "--root",
+            str(tmp_path),
+            "--config",
+            str(ROOT / "config.yaml"),
+        ],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "semantic stub reading intent.md" in completed.stdout
+    assert "10/10" in completed.stdout
+    assert "1/1" not in completed.stdout
+    assert (scores_dir / run_dir.name / "semantic_scores.json").is_file()
+
+
+def test_loop_config_does_not_hand_over_the_answer_key():
+    settings = load_config(ROOT / "config.yaml")
+    assert "answer_key" not in settings
+    assert "scores_dir" not in settings
+    assert settings["sample_size"] == 20
+    assert settings["planted_judgment_count"] == 10
+    assert settings["catch_minimum"] == 8
+    assert settings["run3_max_failure_ratio"] == 0.05

@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from runner.rules import Issue, inspect
+from loop.runner.rules import Issue, inspect
 
 STUB_NAME = "deterministic-stub"
 STUB_NOTICE = (

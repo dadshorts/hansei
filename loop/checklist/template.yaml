@@ -12,3 +12,5 @@ items:
     cause_code: null
     root_cause_class: null
     from_run: null
+    retrospective_entry_id: null
+    retrospective_entry_ids: []

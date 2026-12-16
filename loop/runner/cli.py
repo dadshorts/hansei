@@ -1,4 +1,4 @@
-"""Command line for the dry run and the three-run loop.
+"""Command line for the dry run, the three-run loop, and log validation.
 
 The default decision node is the deterministic stub. These commands do not
 call the outside checker and do not use the network.
@@ -9,9 +9,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from data.generator import BATCH_CASES, FIXED_SEED
-from runner.decision import STUB_NOTICE
-from runner.harness import TEMPLATE, WORKFLOW, run_dry, run_loop
+from loop.config import load_config
+from loop.failure_log.logger import validate_failure_log
+from loop.runner.decision import STUB_NOTICE
+from loop.runner.harness import run_dry, run_loop
 
 
 def _print_stub_banner(summary: dict) -> None:
@@ -28,6 +29,7 @@ def _print_dry(summary: dict) -> None:
         f"failures {summary['failure_count']}"
     )
     print(f"decision node: {summary['manifest']['decision_node']}")
+    print(f"intent file: {summary['intent_file']}")
     print(f"failure log: {summary['out_dir']}/failures.jsonl")
     print(f"decision trace: {summary['out_dir']}/decision_trace.jsonl")
     added = ", ".join(summary["added_checklist_ids"]) or "(none)"
@@ -40,6 +42,7 @@ def _print_loop(summary: dict) -> None:
         f"seed {summary['seed']}, batch size {summary['batch_size']}, "
         f"cases {summary['case_count']}, decision node: {summary['decision_node']}"
     )
+    print(f"intent file written before run 1: {summary['intent_file']}")
     print(f"{'run':<8} {'failures':>10} {'checklist out':>16}")
     for run in summary["runs"]:
         print(
@@ -47,46 +50,64 @@ def _print_loop(summary: dict) -> None:
             f"{len(run['checklist_out_ids']):>16}"
         )
     print("Checklist carry-forward:")
-    if not summary["carry_forward"]:
-        print("  (single run; nothing to carry)")
     for step in summary["carry_forward"]:
         added = ", ".join(step["added"]) or "(none, previous items kept)"
         print(f"  {step['from']} -> {step['to']}: added {added}")
-    print("The outside checker is a separate command and was not called.")
+    cap = summary["run3_max_failure_ratio"]
+    ratio = summary["run3_failure_ratio"]
+    print(
+        f"run 3 failures {summary['failure_counts'][-1]} "
+        f"({ratio:.1%}) versus cap {cap:.0%}; "
+        f"below run 1: {summary['run3_below_run1']}"
+    )
+    print("Run 2 may be flat or worse. The outside checker is a separate command and was not called.")
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(config: dict | None = None) -> argparse.ArgumentParser:
+    settings = config if config is not None else load_config()
     parser = argparse.ArgumentParser(
-        prog="python -m runner.cli",
+        prog="python -m loop.runner.cli",
         description=(
-            "Run the expense-approval scaffold with the deterministic stub. "
-            + STUB_NOTICE
+            "Run the expense-approval scaffold with the deterministic stub. " + STUB_NOTICE
         ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     dry = sub.add_parser(
         "dry-run",
-        help="Run exactly 50 seeded cases in one batch and write a failure log and decision trace.",
+        help="Publish intent.md, then run one batch of 50 seeded cases.",
     )
-    dry.add_argument("--seed", type=int, default=FIXED_SEED)
-    dry.add_argument("--batch-size", type=int, default=BATCH_CASES)
+    dry.add_argument("--seed", type=int, default=settings["seed"])
+    dry.add_argument("--batch-size", type=int, default=settings["batch_size"])
     dry.add_argument("--out", type=Path, default=Path("runs/dry_run"))
     dry.add_argument("--data-dir", type=Path, default=Path("data/generated"))
-    dry.add_argument("--workflow", type=Path, default=WORKFLOW)
-    dry.add_argument("--template", type=Path, default=TEMPLATE)
+    dry.add_argument("--workflow", type=Path, default=Path(settings["workflow_file"]))
+    dry.add_argument("--template", type=Path, default=Path(settings["checklist_template"]))
+    dry.add_argument("--intent", type=Path, default=Path(settings["intent_file"]))
 
     loop = sub.add_parser(
         "loop",
-        help="Run the same 50 cases for runs 1 to 3 and carry the checklist forward.",
+        help="Publish intent.md, then run the same 50 cases for runs 1 to 3.",
     )
-    loop.add_argument("--runs", type=int, default=3)
-    loop.add_argument("--seed", type=int, default=FIXED_SEED)
-    loop.add_argument("--batch-size", type=int, default=BATCH_CASES)
+    loop.add_argument("--runs", type=int, default=settings["runs"])
+    loop.add_argument("--seed", type=int, default=settings["seed"])
+    loop.add_argument("--batch-size", type=int, default=settings["batch_size"])
     loop.add_argument("--out", type=Path, default=Path("runs/loop"))
     loop.add_argument("--data-dir", type=Path, default=Path("data/generated"))
-    loop.add_argument("--workflow", type=Path, default=WORKFLOW)
-    loop.add_argument("--template", type=Path, default=TEMPLATE)
+    loop.add_argument("--workflow", type=Path, default=Path(settings["workflow_file"]))
+    loop.add_argument("--template", type=Path, default=Path(settings["checklist_template"]))
+    loop.add_argument("--intent", type=Path, default=Path(settings["intent_file"]))
+    loop.add_argument(
+        "--run3-max-failure-ratio",
+        type=float,
+        default=settings["run3_max_failure_ratio"],
+    )
+
+    check = sub.add_parser(
+        "validate-log",
+        help="Re-validate a saved failure log for a specific cause and exactly one class.",
+    )
+    check.add_argument("path", type=Path)
     return parser
 
 
@@ -99,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
             data_dir=args.data_dir,
             workflow_path=args.workflow,
             template_path=args.template,
+            intent_path=args.intent,
             seed=args.seed,
             batch_size=args.batch_size,
         )
@@ -111,10 +133,20 @@ def main(argv: list[str] | None = None) -> int:
             data_dir=args.data_dir,
             workflow_path=args.workflow,
             template_path=args.template,
+            intent_path=args.intent,
             seed=args.seed,
             batch_size=args.batch_size,
+            run3_max_failure_ratio=args.run3_max_failure_ratio,
         )
         _print_loop(summary)
+        return 0
+    if args.command == "validate-log":
+        try:
+            rows = validate_failure_log(args.path)
+        except ValueError as exc:
+            print(f"invalid failure log: {exc}")
+            return 1
+        print(f"valid failure log: {len(rows)} records in {args.path}")
         return 0
     parser.error(f"unknown command {args.command}")
     return 2

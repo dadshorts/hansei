@@ -4,5 +4,8 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .mypy_cache/
-runs/
+runs/*
+!runs/.gitkeep
+outside-verifier/scores/*
+!outside-verifier/scores/.gitkeep
 data/generated/
