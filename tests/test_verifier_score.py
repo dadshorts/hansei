@@ -220,6 +220,7 @@ def test_readme_says_line_5_waits_on_a_real_judge():
     assert "semantic checker" not in lowered
     assert "semantic-stub" not in lowered
     assert "semantic stub" not in lowered
+    assert "rule stub" not in lowered
 
 
 def test_loop_config_does_not_hand_over_the_answer_key():

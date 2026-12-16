@@ -143,7 +143,7 @@ def judge_purpose(
     intent_text: str,
     judge: Judge | None = None,
 ) -> str | None:
-    """Score with the rule stub unless the caller passes another Judge."""
+    """Score with the keyword stub unless the caller passes another Judge."""
     chosen = judge if judge is not None else RuleStubJudge()
     return chosen.judge(purpose, intent_text)
 

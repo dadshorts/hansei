@@ -90,7 +90,7 @@ Change these in `config.yaml` when the owner decides:
 - local model endpoint (the hook is unused; `allow_network` stays false)
 - the numeric target (`run3_max_failure_ratio`, default `0.05`)
 - sample size, planted count, and catch minimum
-- who the outside checker is when a real judge replaces the rule stub
+- who the outside checker is when a real judge replaces the keyword stub
 
 ## Tests
 
