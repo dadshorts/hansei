@@ -1,0 +1,51 @@
+{
+  "allowed_email": "personal-account@example.com",
+  "checks": {
+    "seed_matches": true,
+    "sha256_matches": true,
+    "status_ok": true,
+    "verified_zero_active": true,
+    "vram_meets_min": true
+  },
+  "exec_stderr": "",
+  "exec_stdout": "{\"seed\": 20261216, \"test\": \"green_0_1\", \"gpu_name\": \"Tesla T4\", \"gpu_vram_mb\": 15360, \"payload_sha256\": \"c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559\", \"status\": \"ok\"}\n__HANSEI_JOB_OK__\n",
+  "gpu_requested": "T4",
+  "local_payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+  "lockfile": {
+    "allowed_email": "personal-account@example.com",
+    "auth_provider": "oauth2",
+    "duration_sec": 17.401,
+    "error": null,
+    "gpu": "T4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_mb": 15360,
+    "session_name": "hansei-t00-g01-20261217t051138z",
+    "started_at_utc": "2026-12-17T05:11:49.845083+00:00",
+    "status": "stopped",
+    "stopped_at_utc": "2026-12-17T05:12:07.245619+00:00",
+    "usage_after": {
+      "active_assignments": 0,
+      "balance_cu": 1071.07,
+      "usage_rate_per_hr": 0.0
+    },
+    "usage_before": {
+      "active_assignments": 0,
+      "balance_cu": 1071.07,
+      "usage_rate_per_hr": 0.0
+    },
+    "verified_zero_active": true
+  },
+  "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051138Z\\green_0_1_colab_session.json",
+  "min_vram_mb": 12000,
+  "passed": true,
+  "smoke_out": {
+    "gpu_name": "Tesla T4",
+    "gpu_vram_mb": 15360,
+    "payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+    "seed": 20261216,
+    "status": "ok",
+    "test": "green_0_1"
+  },
+  "test_id": "green_0_1",
+  "wall_duration_sec": 22.005
+}

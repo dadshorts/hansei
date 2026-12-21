@@ -1,0 +1,116 @@
+{
+  "active_assignments_after": 0,
+  "allowed_email": "personal-account@example.com",
+  "cu_balance_after": 1071.07,
+  "cu_balance_before": 1071.07,
+  "cu_delta": 0.0,
+  "finished_at_utc": "2026-12-17T05:09:26.229632+00:00",
+  "gpu_name": null,
+  "gpu_requested": "T4",
+  "gpu_vram_mb": null,
+  "overall_passed": false,
+  "run_id": "20261217T050844Z",
+  "started_at_utc": "2026-12-17T05:08:44.915690+00:00",
+  "tests": {
+    "green_0_1": {
+      "allowed_email": "personal-account@example.com",
+      "error": "ColabBridgeError: wslpath -u failed (1) for 'C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\Temp\\\\hansei_gpu_probe_urxpvf9b\\\\gpu_probe.py': wslpath: C:UsersdemoAppDataLocalTemphansei_gpu_probe_urxpvf9bgpu_probe.py",
+      "gpu_requested": "T4",
+      "local_payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+      "lockfile": {
+        "allowed_email": "personal-account@example.com",
+        "auth_provider": "oauth2",
+        "duration_sec": 9.549,
+        "error": "ColabBridgeError: wslpath -u failed (1) for 'C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\Temp\\\\hansei_gpu_probe_urxpvf9b\\\\gpu_probe.py': wslpath: C:UsersdemoAppDataLocalTemphansei_gpu_probe_urxpvf9bgpu_probe.py",
+        "gpu": "T4",
+        "gpu_name": null,
+        "gpu_vram_mb": null,
+        "session_name": "hansei-t00-g01-20261217t050844z",
+        "started_at_utc": "2026-12-17T05:08:55.326402+00:00",
+        "status": "stopped_with_error",
+        "stopped_at_utc": "2026-12-17T05:09:04.875078+00:00",
+        "usage_after": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "usage_before": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "verified_zero_active": true
+      },
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T050844Z\\green_0_1_colab_session.json",
+      "min_vram_mb": 12000,
+      "passed": false,
+      "test_id": "green_0_1",
+      "wall_duration_sec": 13.723
+    },
+    "red_0_2": {
+      "abort_error": "PreflightError: Colab account mismatch: active='personal-account@example.com', allowed='wrong-work-account@example.com'.",
+      "checks": {
+        "colab_new_never_called": true,
+        "lockfile_not_created": true,
+        "preflight_error_raised": true,
+        "zero_cu_delta": true
+      },
+      "cu_delta": 0.0,
+      "invoked_subcommands": [
+        "usage",
+        "whoami",
+        "usage"
+      ],
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T050844Z\\red_0_2_colab_session.json",
+      "passed": true,
+      "test_id": "red_0_2",
+      "usage_after": {
+        "active_assignments": 0,
+        "balance_cu": 1071.07,
+        "usage_rate_per_hr": 0.0
+      },
+      "usage_before": {
+        "active_assignments": 0,
+        "balance_cu": 1071.07,
+        "usage_rate_per_hr": 0.0
+      },
+      "wall_duration_sec": 5.09,
+      "wrong_allowed_email": "wrong-work-account@example.com"
+    },
+    "red_0_3": {
+      "allowed_email": "personal-account@example.com",
+      "error": "ColabBridgeError: wslpath -u failed (1) for 'C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\Temp\\\\hansei_gpu_probe_c8s605n7\\\\gpu_probe.py': wslpath: C:UsersdemoAppDataLocalTemphansei_gpu_probe_c8s605n7gpu_probe.py",
+      "gpu_requested": "T4",
+      "lockfile": {
+        "allowed_email": "personal-account@example.com",
+        "auth_provider": "oauth2",
+        "duration_sec": 9.249,
+        "error": "ColabBridgeError: wslpath -u failed (1) for 'C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\Temp\\\\hansei_gpu_probe_c8s605n7\\\\gpu_probe.py': wslpath: C:UsersdemoAppDataLocalTemphansei_gpu_probe_c8s605n7gpu_probe.py",
+        "gpu": "T4",
+        "gpu_name": null,
+        "gpu_vram_mb": null,
+        "session_name": "hansei-t00-r03-20261217t050844z",
+        "started_at_utc": "2026-12-17T05:09:15.451233+00:00",
+        "status": "stopped_with_error",
+        "stopped_at_utc": "2026-12-17T05:09:24.699830+00:00",
+        "usage_after": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "usage_before": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "verified_zero_active": true
+      },
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T050844Z\\colab_session.json",
+      "passed": false,
+      "stderr_log_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T050844Z\\red_0_3_stderr.log",
+      "test_id": "red_0_3",
+      "wall_duration_sec": 14.728
+    }
+  },
+  "total_wall_duration_sec": 41.314
+}

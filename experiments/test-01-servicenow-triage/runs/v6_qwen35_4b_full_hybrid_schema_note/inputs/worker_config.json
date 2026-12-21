@@ -1,0 +1,10 @@
+{
+  "gate1_guardrail": true,
+  "gate2_guardrail": true,
+  "gate3_guardrail": true,
+  "gate4_guardrail": true,
+  "model": "qwen3.5:4b",
+  "num_predict": 384,
+  "seed": 20261216,
+  "think": false
+}

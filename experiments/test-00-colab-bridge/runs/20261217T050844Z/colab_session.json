@@ -1,0 +1,24 @@
+{
+  "allowed_email": "personal-account@example.com",
+  "auth_provider": "oauth2",
+  "duration_sec": 9.249,
+  "error": "ColabBridgeError: wslpath -u failed (1) for 'C:\\\\Users\\\\demo\\\\AppData\\\\Local\\\\Temp\\\\hansei_gpu_probe_c8s605n7\\\\gpu_probe.py': wslpath: C:UsersdemoAppDataLocalTemphansei_gpu_probe_c8s605n7gpu_probe.py",
+  "gpu": "T4",
+  "gpu_name": null,
+  "gpu_vram_mb": null,
+  "session_name": "hansei-t00-r03-20261217t050844z",
+  "started_at_utc": "2026-12-17T05:09:15.451233+00:00",
+  "status": "stopped_with_error",
+  "stopped_at_utc": "2026-12-17T05:09:24.699830+00:00",
+  "usage_after": {
+    "active_assignments": 0,
+    "balance_cu": 1071.07,
+    "usage_rate_per_hr": 0.0
+  },
+  "usage_before": {
+    "active_assignments": 0,
+    "balance_cu": 1071.07,
+    "usage_rate_per_hr": 0.0
+  },
+  "verified_zero_active": true
+}

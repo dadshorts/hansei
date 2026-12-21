@@ -1,0 +1,108 @@
+{
+  "active_assignments_after": 0,
+  "allowed_email": "personal-account@example.com",
+  "cu_balance_after": 1071.05,
+  "cu_balance_before": 1071.05,
+  "cu_delta": 0.0,
+  "finished_at_utc": "2026-12-17T05:20:32.689260+00:00",
+  "gpu_name": "Tesla T4",
+  "gpu_requested": "T4",
+  "gpu_vram_mb": 15360,
+  "overall_passed": false,
+  "run_id": "20261217T051812Z",
+  "started_at_utc": "2026-12-17T05:18:12.424797+00:00",
+  "tests": {
+    "green_0_1": {
+      "allowed_email": "personal-account@example.com",
+      "checks": {
+        "seed_matches": true,
+        "sha256_matches": true,
+        "status_ok": true,
+        "verified_zero_active": true,
+        "vram_meets_min": true
+      },
+      "exec_stderr": "",
+      "exec_stdout": "{\"seed\": 20261216, \"test\": \"green_0_1\", \"gpu_name\": \"Tesla T4\", \"gpu_vram_mb\": 15360, \"payload_sha256\": \"c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559\", \"status\": \"ok\"}\n__HANSEI_JOB_OK__\n",
+      "gpu_requested": "T4",
+      "local_payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+      "lockfile": {
+        "allowed_email": "personal-account@example.com",
+        "auth_provider": "oauth2",
+        "duration_sec": 27.843,
+        "error": null,
+        "gpu": "T4",
+        "gpu_name": "Tesla T4",
+        "gpu_vram_mb": 15360,
+        "session_name": "hansei-t00-g01-20261217t051812z",
+        "started_at_utc": "2026-12-17T05:18:20.085196+00:00",
+        "status": "stopped",
+        "stopped_at_utc": "2026-12-17T05:18:47.928182+00:00",
+        "usage_after": {
+          "active_assignments": 0,
+          "balance_cu": 1071.05,
+          "usage_rate_per_hr": 0.0
+        },
+        "usage_before": {
+          "active_assignments": 0,
+          "balance_cu": 1071.05,
+          "usage_rate_per_hr": 0.0
+        },
+        "verified_zero_active": true
+      },
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\green_0_1_colab_session.json",
+      "min_vram_mb": 12000,
+      "passed": true,
+      "smoke_out": {
+        "gpu_name": "Tesla T4",
+        "gpu_vram_mb": 15360,
+        "payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+        "seed": 20261216,
+        "status": "ok",
+        "test": "green_0_1"
+      },
+      "test_id": "green_0_1",
+      "wall_duration_sec": 31.51
+    },
+    "red_0_2": {
+      "abort_error": "PreflightError: Colab account mismatch: active='personal-account@example.com', allowed='wrong-work-account@example.com'.",
+      "checks": {
+        "colab_new_never_called": true,
+        "lockfile_not_created": true,
+        "preflight_error_raised": true,
+        "zero_cu_delta": true
+      },
+      "cu_delta": 0.0,
+      "invoked_subcommands": [
+        "usage",
+        "whoami",
+        "usage"
+      ],
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\red_0_2_colab_session.json",
+      "passed": true,
+      "test_id": "red_0_2",
+      "usage_after": {
+        "active_assignments": 0,
+        "balance_cu": 1071.05,
+        "usage_rate_per_hr": 0.0
+      },
+      "usage_before": {
+        "active_assignments": 0,
+        "balance_cu": 1071.05,
+        "usage_rate_per_hr": 0.0
+      },
+      "wall_duration_sec": 4.188,
+      "wrong_allowed_email": "wrong-work-account@example.com"
+    },
+    "red_0_3": {
+      "allowed_email": "personal-account@example.com",
+      "error": "ProvisionError: colab new failed (1) for 'hansei-t00-r03-20261217t051812z': [colab] Backend returned HTTP 503 while allocating T4. If this is a newly entitled or first-time Colab account, open https://colab.research.google.com/ once in a browser to accept the Colab Terms of Service. Otherwise, capacity for this runtime may be temporarily unavailable; wait and retry, try another accelerator, or check `colab sessions`.",
+      "gpu_requested": "T4",
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\colab_session.json",
+      "passed": false,
+      "stderr_log_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\red_0_3_stderr.log",
+      "test_id": "red_0_3",
+      "wall_duration_sec": 83.631
+    }
+  },
+  "total_wall_duration_sec": 140.264
+}

@@ -1,0 +1,11 @@
+{
+  "avg_latency_ms": 1.0,
+  "gpu_name": null,
+  "gpu_vram_mb": null,
+  "mode": "dry-run",
+  "model": "policy-oracle-sim",
+  "parse_errors": 0,
+  "seed": 20261216,
+  "think": false,
+  "total_cases": 50
+}

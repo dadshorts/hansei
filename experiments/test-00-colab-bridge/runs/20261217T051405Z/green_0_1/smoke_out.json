@@ -1,0 +1,8 @@
+{
+  "gpu_name": "Tesla T4",
+  "gpu_vram_mb": 15360,
+  "payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+  "seed": 20261216,
+  "status": "ok",
+  "test": "green_0_1"
+}

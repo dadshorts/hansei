@@ -1,0 +1,25 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3.5:4b | think=False | gate1_guardrail=True | gate2_guardrail=True
+[setup] Installing zstd via apt-get...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 39.4s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3.5:4b...
+[setup] Pulling qwen3.5:4b (16s elapsed)...
+[setup] Pulling qwen3.5:4b (32s elapsed)...
+[setup] Model qwen3.5:4b pulled in 32.0s
+[setup] Warmup warning: TimeoutError: timed out
+[setup] Model qwen3.5:4b warmed up in 180.1s
+[01/50] CASE_001 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (18580ms)
+[05/50] CASE_005 -> AUTO_ROUTE [gate1b_then_llm_gate3_4] (6755ms)
+[10/50] CASE_010 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (2427ms)
+[15/50] CASE_015 -> AUTO_ROUTE [gate1b_then_llm_gate3_4] (6146ms)
+[20/50] CASE_020 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[25/50] CASE_025 -> REQUEST_INFO [gate1b_then_llm_gate3_4] (5227ms)
+[30/50] CASE_030 -> AUTO_ROUTE [gate1b_then_llm_gate3_4] (5817ms)
+[35/50] CASE_035 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[40/50] CASE_040 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (2187ms)
+[45/50] CASE_045 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[50/50] CASE_050 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (2209ms)
+[done] Wrote 50 predictions (parse_errors=0, avg_latency_ms=3613.78)
+__HANSEI_JOB_OK__

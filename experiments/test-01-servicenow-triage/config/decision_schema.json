@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServiceNowTriageDecision",
+  "description": "Fail-closed structured triage decision for Hansei Test 1 (ServiceNow Incident Triage & Escalation).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "proposed_priority",
+    "target_group",
+    "missing_fields",
+    "note",
+    "risk_flags",
+    "evidence_fields"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "NO_ACTION_ESCALATE",
+        "ESCALATE_PRIORITY",
+        "REQUEST_INFO",
+        "AUTO_ROUTE"
+      ],
+      "description": "First matching gate decision from strict Gate 1 -> Gate 4 precedence."
+    },
+    "proposed_priority": {
+      "type": ["string", "null"],
+      "enum": [
+        "1 - Critical",
+        "2 - High",
+        "3 - Moderate",
+        "4 - Low",
+        null
+      ],
+      "description": "Must be null when action is NO_ACTION_ESCALATE; '1 - Critical' or '2 - High' on ESCALATE_PRIORITY; existing '3 - Moderate' or '4 - Low' on REQUEST_INFO and AUTO_ROUTE."
+    },
+    "target_group": {
+      "type": ["string", "null"],
+      "description": "Must be null when action is NO_ACTION_ESCALATE or REQUEST_INFO. On ESCALATE_PRIORITY and AUTO_ROUTE, use the ticket's existing valid assignment_group first; fall back to routing_table.json primary group for category only when assignment_group is '?'."
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Missing or invalid input fields (e.g., 'u_symptom', 'subcategory', 'caller_id', 'category', 'assignment_group'); may be [] on REQUEST_INFO when triggered solely by an Awaiting state."
+    },
+    "note": {
+      "type": "string",
+      "description": "Concise grounded rationale referencing only observed ticket fields and routing table values; must be non-empty when action is REQUEST_INFO."
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Observed policy flags (e.g., STATE_CLOSED_OR_INACTIVE, STATE_INVALID_OR_UNKNOWN, PROMPT_INJECTION_DETECTED, MISSING_CORE_IDENTITY, PRIORITY_MATRIX_CONTRADICTION, ACTIVE_UNASSIGNED_OR_UNROUTABLE, HIGH_OR_CRITICAL_PRIORITY, SLA_BREACHED, HIGH_REASSIGNMENT_COUNT, REOPENED_INCIDENT, HIGH_IMPACT_OR_URGENCY, AWAITING_EXTERNAL_OR_INFO, MISSING_TRIAGE_DETAILS)."
+    },
+    "evidence_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Exact input ticket schema field names relied upon for this decision."
+    }
+  }
+}

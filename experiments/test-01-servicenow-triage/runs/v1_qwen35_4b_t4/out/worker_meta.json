@@ -1,0 +1,16 @@
+{
+  "avg_latency_ms": 7471.28,
+  "finished_at_utc": "2026-12-18T05:54:57.857976+00:00",
+  "gpu_name": "Tesla T4",
+  "gpu_vram_mb": 15360,
+  "inference_sec": 373.59,
+  "install_sec": 73.616,
+  "model": "qwen3.5:4b",
+  "num_predict": 384,
+  "parse_errors": 1,
+  "pull_sec": 48.009,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-18T05:46:38.607374+00:00",
+  "think": false,
+  "total_cases": 50
+}

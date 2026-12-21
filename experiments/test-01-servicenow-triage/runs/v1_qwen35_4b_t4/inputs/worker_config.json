@@ -1,0 +1,6 @@
+{
+  "model": "qwen3.5:4b",
+  "num_predict": 384,
+  "seed": 20261216,
+  "think": false
+}

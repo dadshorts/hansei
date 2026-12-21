@@ -1,0 +1,30 @@
+{
+  "abort_error": "PreflightError: Colab account mismatch: active='personal-account@example.com', allowed='wrong-work-account@example.com'.",
+  "checks": {
+    "colab_new_never_called": true,
+    "lockfile_not_created": true,
+    "preflight_error_raised": true,
+    "zero_cu_delta": true
+  },
+  "cu_delta": 0.0,
+  "invoked_subcommands": [
+    "usage",
+    "whoami",
+    "usage"
+  ],
+  "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051138Z\\red_0_2_colab_session.json",
+  "passed": true,
+  "test_id": "red_0_2",
+  "usage_after": {
+    "active_assignments": 0,
+    "balance_cu": 1071.07,
+    "usage_rate_per_hr": 0.0
+  },
+  "usage_before": {
+    "active_assignments": 0,
+    "balance_cu": 1071.07,
+    "usage_rate_per_hr": 0.0
+  },
+  "wall_duration_sec": 4.21,
+  "wrong_allowed_email": "wrong-work-account@example.com"
+}

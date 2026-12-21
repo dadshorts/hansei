@@ -1,0 +1,10 @@
+{
+  "allowed_email": "personal-account@example.com",
+  "error": "ProvisionError: colab new failed (1) for 'hansei-t00-r03-20261217t051812z': [colab] Backend returned HTTP 503 while allocating T4. If this is a newly entitled or first-time Colab account, open https://colab.research.google.com/ once in a browser to accept the Colab Terms of Service. Otherwise, capacity for this runtime may be temporarily unavailable; wait and retry, try another accelerator, or check `colab sessions`.",
+  "gpu_requested": "T4",
+  "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\colab_session.json",
+  "passed": false,
+  "stderr_log_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051812Z\\red_0_3_stderr.log",
+  "test_id": "red_0_3",
+  "wall_duration_sec": 83.631
+}

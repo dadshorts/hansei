@@ -1,0 +1,26 @@
+# Datasets and raw archives (strictly local-only)
+*.csv
+*.zip
+data/*.csv
+data/*.zip
+
+# Secrets, environment files, and OAuth token caches
+.env
+.env.*
+*token*.json
+*.pem
+*.key
+
+# Transient root-level Colab runtime lockfile (keep immutable receipts under experiments/*/runs/)
+/colab_session.json
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/

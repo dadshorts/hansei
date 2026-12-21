@@ -1,0 +1,24 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3.5:4b | think=False
+[setup] Installing zstd via apt-get...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 73.6s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3.5:4b...
+[setup] Pulling qwen3.5:4b (16s elapsed)...
+[setup] Pulling qwen3.5:4b (32s elapsed)...
+[setup] Pulling qwen3.5:4b (48s elapsed)...
+[setup] Model qwen3.5:4b pulled in 48.0s
+[01/50] CASE_001 -> PARSE_FAILED (120101ms)
+[05/50] CASE_005 -> AUTO_ROUTE (4505ms)
+[10/50] CASE_010 -> ESCALATE_PRIORITY (4443ms)
+[15/50] CASE_015 -> AUTO_ROUTE (4594ms)
+[20/50] CASE_020 -> AUTO_ROUTE (4463ms)
+[25/50] CASE_025 -> REQUEST_INFO (2821ms)
+[30/50] CASE_030 -> AUTO_ROUTE (4523ms)
+[35/50] CASE_035 -> ESCALATE_PRIORITY (3454ms)
+[40/50] CASE_040 -> REQUEST_INFO (3405ms)
+[45/50] CASE_045 -> AUTO_ROUTE (4396ms)
+[50/50] CASE_050 -> REQUEST_INFO (2852ms)
+[done] Wrote 50 predictions (parse_errors=1, avg_latency_ms=7471.28)
+__HANSEI_JOB_OK__

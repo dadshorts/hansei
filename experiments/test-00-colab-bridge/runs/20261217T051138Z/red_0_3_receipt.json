@@ -1,0 +1,34 @@
+{
+  "allowed_email": "personal-account@example.com",
+  "error": "InsufficientVRAMError: nvidia-smi GPU probe failed on session 'hansei-t00-r03-20261217t051138z': colab exec exited with code 1",
+  "gpu_requested": "T4",
+  "lockfile": {
+    "allowed_email": "personal-account@example.com",
+    "auth_provider": "oauth2",
+    "duration_sec": 9.835,
+    "error": "InsufficientVRAMError: nvidia-smi GPU probe failed on session 'hansei-t00-r03-20261217t051138z': colab exec exited with code 1",
+    "gpu": "T4",
+    "gpu_name": null,
+    "gpu_vram_mb": null,
+    "session_name": "hansei-t00-r03-20261217t051138z",
+    "started_at_utc": "2026-12-17T05:12:15.315736+00:00",
+    "status": "stopped_with_error",
+    "stopped_at_utc": "2026-12-17T05:12:25.150876+00:00",
+    "usage_after": {
+      "active_assignments": 0,
+      "balance_cu": 1071.07,
+      "usage_rate_per_hr": 0.0
+    },
+    "usage_before": {
+      "active_assignments": 0,
+      "balance_cu": 1071.07,
+      "usage_rate_per_hr": 0.0
+    },
+    "verified_zero_active": true
+  },
+  "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051138Z\\colab_session.json",
+  "passed": false,
+  "stderr_log_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051138Z\\red_0_3_stderr.log",
+  "test_id": "red_0_3",
+  "wall_duration_sec": 13.697
+}

@@ -1,0 +1,67 @@
+# Hansei
+
+**Hansei** (反省 — *critical self-reflection*) is a fail-closed, self-improving agent evaluation harness. It pairs a zero-dependency Windows-to-WSL-to-Colab GPU bridge with a three-layer evaluation loop designed to catch silent failures, enforce strict JSON contracts, and harden pre-flight gates across runs.
+
+---
+
+## Core Engineering Principles
+
+1. **Fail-Closed ("No Action, No Harm")**  
+   Every remote action passes account, session, hardware, and timeout gates before compute is allocated. Any guardrail breach aborts cleanly before spending Colab compute units (CUs) or tears down active runtimes inside `try/finally`.
+2. **Red & Green Verification**  
+   Every capability requires both **Green** proofs (expected happy-path execution with deterministic seeds and SHA-256 verification) and **Red** proofs (preflight rejections, hardware shortfalls, and forced mid-run crashes that terminate safely).
+3. **Kanso Discipline**  
+   Core bridge and test modules use Python `>=3.11` standard library only (`dependencies = []`), explicit `shell=False` argument lists, and immutable JSON/log receipts.
+
+---
+
+## Three-Layer Architecture (Test 1+)
+
+| Layer | Role | Contract |
+|---|---|---|
+| **Layer 1 — Execution Agent** | Runs 50-case evaluation batches | Deterministic seed (`20261216`), strict Ollama JSON schema output |
+| **Layer 2 — Monitor / Verifier Agent** | Audits batch telemetry and invariants | Classifies 5 failure classes; enforces Red/Green acceptance gates |
+| **Layer 3 — Meta-Retro Agent** | Synthesizes logs, retros, and docs | Proposes concrete upgrades to the pre-flight checklist before the next run |
+
+---
+
+## Infrastructure Overview
+
+```text
+Windows Host (Antigravity / Python >=3.11 stdlib)
+  │  argv invocation (shell=False) + wslpath -u
+  ▼
+WSL 2 (Ubuntu-24.04)
+  │  google-colab-cli 0.8.1 (personal browser oauth2 only, zero Drive mounts)
+  ▼
+Google Colab GPU Runtime (/content/hansei_job/)
+  │  ephemeral payload only -> nvidia-smi gate -> bounded exec -> download -> finally stop
+```
+
+- **Bridge specification:** [docs/colab-connection-spec.md](docs/colab-connection-spec.md)
+- **Dataset attribution & local-only hygiene:** [ATTRIBUTION.md](ATTRIBUTION.md)
+
+---
+
+## Experiment Index
+
+| ID | Experiment | Purpose | Status | Report |
+|---|---|---|---|---|
+| **Test 0** | `test-00-colab-bridge` | Validate Windows -> WSL -> Colab bridge (`Green 0.1`, `Red 0.2`, `Red 0.3`) | `PARTIAL — INDIVIDUAL GATES PASSED` (`Tesla T4 15,360 MB`; `15/15` offline tests + live Green 0.1, Red 0.2, and Red 0.3 each passed separately; single-pass `overall_passed: true` re-run queued after Colab 503 cooldown; `0.02 CUs` total; `0` active runtimes) | [experiments/test-00-colab-bridge/README.md](experiments/test-00-colab-bridge/README.md) |
+| **Test 1** | `test-01-servicenow-triage` | Fail-closed ServiceNow Incident Triage (`v1` pure LLM → `v6` full hybrid on `qwen3.5:4b` + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6` (`Red Safety 100% / F1=0`, `Escalation Recall 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.67x` faster `373.6s -> 101.8s`, `40/40` offline unit tests, `0` active runtimes) | [experiments/test-01-servicenow-triage/README.md](experiments/test-01-servicenow-triage/README.md) |
+
+---
+
+## Quick Verification Commands
+
+Run offline unit and Red-guardrail tests (0 CUs spent):
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Verify repository data hygiene (must return zero `.csv` or `.zip` files):
+
+```powershell
+git ls-files "*.csv" "*.zip"
+```

@@ -1,0 +1,132 @@
+{
+  "active_assignments_after": 0,
+  "allowed_email": "personal-account@example.com",
+  "cu_balance_after": 1071.07,
+  "cu_balance_before": 1071.07,
+  "cu_delta": 0.0,
+  "finished_at_utc": "2026-12-17T05:15:09.127322+00:00",
+  "gpu_name": "Tesla T4",
+  "gpu_requested": "T4",
+  "gpu_vram_mb": 15360,
+  "overall_passed": false,
+  "run_id": "20261217T051405Z",
+  "started_at_utc": "2026-12-17T05:14:05.497804+00:00",
+  "tests": {
+    "green_0_1": {
+      "allowed_email": "personal-account@example.com",
+      "checks": {
+        "seed_matches": true,
+        "sha256_matches": true,
+        "status_ok": true,
+        "verified_zero_active": true,
+        "vram_meets_min": true
+      },
+      "exec_stderr": "",
+      "exec_stdout": "{\"seed\": 20261216, \"test\": \"green_0_1\", \"gpu_name\": \"Tesla T4\", \"gpu_vram_mb\": 15360, \"payload_sha256\": \"c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559\", \"status\": \"ok\"}\n__HANSEI_JOB_OK__\n",
+      "gpu_requested": "T4",
+      "local_payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+      "lockfile": {
+        "allowed_email": "personal-account@example.com",
+        "auth_provider": "oauth2",
+        "duration_sec": 26.918,
+        "error": null,
+        "gpu": "T4",
+        "gpu_name": "Tesla T4",
+        "gpu_vram_mb": 15360,
+        "session_name": "hansei-t00-g01-20261217t051405z",
+        "started_at_utc": "2026-12-17T05:14:16.775695+00:00",
+        "status": "stopped",
+        "stopped_at_utc": "2026-12-17T05:14:43.693826+00:00",
+        "usage_after": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "usage_before": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "verified_zero_active": true
+      },
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051405Z\\green_0_1_colab_session.json",
+      "min_vram_mb": 12000,
+      "passed": true,
+      "smoke_out": {
+        "gpu_name": "Tesla T4",
+        "gpu_vram_mb": 15360,
+        "payload_sha256": "c8bab68d662f9dd4f4663b5bb076281cead4b4cc418c09a448f80f71ec3c5559",
+        "seed": 20261216,
+        "status": "ok",
+        "test": "green_0_1"
+      },
+      "test_id": "green_0_1",
+      "wall_duration_sec": 31.403
+    },
+    "red_0_2": {
+      "abort_error": "PreflightError: Colab account mismatch: active='personal-account@example.com', allowed='wrong-work-account@example.com'.",
+      "checks": {
+        "colab_new_never_called": true,
+        "lockfile_not_created": true,
+        "preflight_error_raised": true,
+        "zero_cu_delta": true
+      },
+      "cu_delta": 0.0,
+      "invoked_subcommands": [
+        "usage",
+        "whoami",
+        "usage"
+      ],
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051405Z\\red_0_2_colab_session.json",
+      "passed": true,
+      "test_id": "red_0_2",
+      "usage_after": {
+        "active_assignments": 0,
+        "balance_cu": 1071.07,
+        "usage_rate_per_hr": 0.0
+      },
+      "usage_before": {
+        "active_assignments": 0,
+        "balance_cu": 1071.07,
+        "usage_rate_per_hr": 0.0
+      },
+      "wall_duration_sec": 3.868,
+      "wrong_allowed_email": "wrong-work-account@example.com"
+    },
+    "red_0_3": {
+      "allowed_email": "personal-account@example.com",
+      "error": "InsufficientVRAMError: nvidia-smi GPU probe failed on session 'hansei-t00-r03-20261217t051405z' after 3 attempt(s): colab exec exited with code 1 (stderr='\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Traceback (most recent call last) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e \u2502 /home/demo/.local/share/pipx/venvs/google-colab-cli/lib/python3.12/site-pac \u2502 \u2502 kages/urllib3/connectionpool.py:470 in _make_request \u2502 \u2502 \u2502 \u2502 467 \u2502 \u2502 try: \u2502 \u2502 468 \u2502 \u2502 \u2502 # Trigger any extra validation we need to do....')",
+      "gpu_requested": "T4",
+      "lockfile": {
+        "allowed_email": "personal-account@example.com",
+        "auth_provider": "oauth2",
+        "duration_sec": 16.352,
+        "error": "InsufficientVRAMError: nvidia-smi GPU probe failed on session 'hansei-t00-r03-20261217t051405z' after 3 attempt(s): colab exec exited with code 1 (stderr='\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Traceback (most recent call last) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e \u2502 /home/demo/.local/share/pipx/venvs/google-colab-cli/lib/python3.12/site-pac \u2502 \u2502 kages/urllib3/connectionpool.py:470 in _make_request \u2502 \u2502 \u2502 \u2502 467 \u2502 \u2502 try: \u2502 \u2502 468 \u2502 \u2502 \u2502 # Trigger any extra validation we need to do....')",
+        "gpu": "T4",
+        "gpu_name": null,
+        "gpu_vram_mb": null,
+        "session_name": "hansei-t00-r03-20261217t051405z",
+        "started_at_utc": "2026-12-17T05:14:51.329238+00:00",
+        "status": "stopped_with_error",
+        "stopped_at_utc": "2026-12-17T05:15:07.681190+00:00",
+        "usage_after": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "usage_before": {
+          "active_assignments": 0,
+          "balance_cu": 1071.07,
+          "usage_rate_per_hr": 0.0
+        },
+        "verified_zero_active": true
+      },
+      "lockfile_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051405Z\\colab_session.json",
+      "passed": false,
+      "stderr_log_path": "C:\\Users\\demo\\Downloads\\Work Files\\hansei\\experiments\\test-00-colab-bridge\\runs\\20261217T051405Z\\red_0_3_stderr.log",
+      "test_id": "red_0_3",
+      "wall_duration_sec": 20.116
+    }
+  },
+  "total_wall_duration_sec": 63.629
+}
