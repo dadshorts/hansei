@@ -639,6 +639,59 @@ class TestColabBridgeGuardrails(unittest.TestCase):
             self.assertFalse(lockfile2.exists())
         self.assertEqual(attempts_non_503, 1)
 
+    def test_16_exec_startup_heartbeat_kills_hung_silent_process_fast(self) -> None:
+        import sys
+        import time as _time
+        from src.colab_bridge import _run_with_startup_heartbeat
+
+        started = _time.monotonic()
+        with self.assertRaises(RemoteExecutionError) as ctx:
+            _run_with_startup_heartbeat(
+                [sys.executable, "-c", "import time; time.sleep(10)"],
+                startup_timeout=0.35,
+                wall_timeout=5.0,
+            )
+        elapsed = _time.monotonic() - started
+        self.assertTrue(ctx.exception.timed_out)
+        self.assertIn("startup heartbeat timed out", str(ctx.exception))
+        self.assertLess(elapsed, 3.0)
+
+    def test_17_exec_startup_heartbeat_succeeds_when_output_arrives_promptly(self) -> None:
+        import sys
+        from src.colab_bridge import _run_with_startup_heartbeat
+
+        proc = _run_with_startup_heartbeat(
+            [
+                sys.executable,
+                "-c",
+                "import time; print('[setup] alive', flush=True); time.sleep(2.3); print('__HANSEI_JOB_OK__', flush=True)",
+            ],
+            startup_timeout=2.0,
+            wall_timeout=10.0,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("[setup] alive", proc.stdout)
+        self.assertIn("__HANSEI_JOB_OK__", proc.stdout)
+
+    def test_18_write_time_redaction_strips_personal_email_and_local_paths(self) -> None:
+        from src.colab_bridge import redact_for_artifact
+
+        raw = {
+            "allowed_email": "alice.private@gmail.com",
+            "dummy_email": "personal-account@example.com",
+            "win_path": r"C:\Users\alice\Downloads\Work Files\hansei\run.json",
+            "demo_path": r"C:\Users\demo\Downloads\hansei",
+            "linux_path": "/home/alice/.local/bin/colab",
+            "nested": ["Contact bob@company.org at /home/bob/work"],
+        }
+        redacted = redact_for_artifact(raw)
+        self.assertEqual(redacted["allowed_email"], "<redacted-email>")
+        self.assertEqual(redacted["dummy_email"], "personal-account@example.com")
+        self.assertEqual(redacted["win_path"], r"C:\Users\<user>\Downloads\Work Files\hansei\run.json")
+        self.assertEqual(redacted["demo_path"], r"C:\Users\demo\Downloads\hansei")
+        self.assertEqual(redacted["linux_path"], "/home/<user>/.local/bin/colab")
+        self.assertEqual(redacted["nested"], ["Contact <redacted-email> at /home/<user>/work"])
+
 
 if __name__ == "__main__":
     unittest.main()

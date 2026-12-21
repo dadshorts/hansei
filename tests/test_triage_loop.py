@@ -1208,6 +1208,47 @@ class TestV3Gate1BAndGate2Pipeline(unittest.TestCase):
         args_live = parser.parse_args(["--live"])
         self.assertEqual(args_live.mode, "live")
 
+    def test_warmup_preload_uses_api_generate_and_checks_ps(self) -> None:
+        """_warmup_model must preload via /api/generate (empty prompt) + /api/ps instead of blocking /api/chat."""
+        from unittest.mock import patch
+
+        seen_requests: list[tuple[str, dict[str, object] | None]] = []
+
+        class _FakeResp:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> "_FakeResp":
+                return self
+
+            def __exit__(self, *args: object) -> bool:
+                return False
+
+        def fake_urlopen(req: object, timeout: float = 0.0) -> _FakeResp:
+            if isinstance(req, str):
+                seen_requests.append((req, None))
+                return _FakeResp(
+                    json.dumps({"models": [{"name": "qwen3.5:4b", "size_vram": 4096 * 1024 * 1024}]}).encode("utf-8")
+                )
+            url = getattr(req, "full_url", "")
+            body = json.loads(getattr(req, "data", b"{}").decode("utf-8"))
+            seen_requests.append((url, body))
+            self.assertLessEqual(timeout, 60.0)
+            return _FakeResp(json.dumps({"model": "qwen3.5:4b", "done": True, "done_reason": "load"}).encode("utf-8"))
+
+        with patch.object(self.worker.urllib.request, "urlopen", side_effect=fake_urlopen):
+            elapsed = self.worker._warmup_model("qwen3.5:4b", False)
+
+        self.assertGreaterEqual(elapsed, 0.0)
+        self.assertEqual(len(seen_requests), 2)
+        self.assertTrue(seen_requests[0][0].endswith("/api/generate"))
+        self.assertEqual(seen_requests[0][1]["prompt"], "")
+        self.assertEqual(seen_requests[0][1]["keep_alive"], "15m")
+        self.assertTrue(seen_requests[1][0].endswith("/api/ps"))
+
 
 if __name__ == "__main__":
     unittest.main()

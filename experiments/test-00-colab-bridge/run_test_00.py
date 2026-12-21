@@ -24,6 +24,7 @@ from src.colab_bridge import (  # noqa: E402
     ColabBridge,
     PreflightError,
     RemoteExecutionError,
+    redact_for_artifact,
 )
 
 DEFAULT_ALLOWED_EMAIL = os.environ.get("HANSEI_ALLOWED_COLAB_EMAIL", "")
@@ -84,7 +85,8 @@ def _utc_now_iso() -> str:
 
 def _write_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    sanitized = redact_for_artifact(data)
+    path.write_text(json.dumps(sanitized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def run_green_0_1(

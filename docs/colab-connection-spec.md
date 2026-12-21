@@ -57,3 +57,6 @@ All WSL invocations use explicit argument arrays (`shell=False`) via `wsl -d Ubu
 - **No Google Drive mounts:** `drive.mount(...)` and Drive API transfers are forbidden; master datasets (UCI 498) never leave the local machine.
 - **No shell string interpolation or `--` shell wrapper:** Never invoke `wsl` or `colab` with `shell=True`, and always pass `--exec` instead of `--` so Windows backslashes reach `wslpath -u` intact.
 - **No piped remote install scripts:** Never execute `curl ... | sh` or unpinned package installs inside Colab runtimes.
+- **Fast-fail startup heartbeat & preflight margins:** `ColabBridge.whoami()` uses a `45s` timeout (covering cold WSL OAuth2 refreshes), and `ColabSession.exec_file()` enforces a `60s` startup heartbeat (`startup_timeout=60.0`) so dropped Jupyter websockets fail closed and stop the VM in `<= 60s` instead of burning wall-clock timeout.
+- **Fast Ollama VRAM preload:** Workers preload models via Ollama's zero-token `POST /api/generate` (`prompt=""`, `keep_alive="15m"`, `60s` timeout) + `GET /api/ps` VRAM verification rather than blocking `/api/chat` warmups.
+- **Write-time PII & local-path redaction:** `redact_for_artifact()` automatically strips non-`example.com` emails and local `C:\Users\<user>` / `/home/<user>` paths before writing `colab_session.json`, `test_*_summary.json`, and `jaeger_trace.json`.

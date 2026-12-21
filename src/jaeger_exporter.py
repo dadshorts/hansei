@@ -12,6 +12,11 @@ from typing import Any
 import urllib.error
 import urllib.request
 
+try:
+    from src.colab_bridge import redact_for_artifact
+except ImportError:
+    from colab_bridge import redact_for_artifact  # type: ignore[no-redef]
+
 DEFAULT_OTLP_ENDPOINT = "http://localhost:4318/v1/traces"
 DEFAULT_SERVICE_NAME = "hansei-test-01"
 
@@ -507,6 +512,9 @@ def build_trace_payloads(
             }
         ]
     }
+
+    otlp_payload = redact_for_artifact(otlp_payload)
+    jaeger_ui_payload = redact_for_artifact(jaeger_ui_payload)
 
     meta = {
         "run_id": run_id,

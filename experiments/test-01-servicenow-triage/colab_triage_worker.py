@@ -841,30 +841,45 @@ def evaluate_triage_pipeline(
     }
 
 
-def _warmup_model(model_name: str, think: bool) -> float:
-    """Load the model into GPU VRAM before CASE_001 so case 1 does not eat cold-load latency."""
+def _warmup_model(model_name: str, think: bool = False, *, timeout_sec: float = 60.0) -> float:
+    """Preload the model into GPU VRAM via /api/generate (empty prompt) + /api/ps verification.
+
+    Uses Ollama's official zero-token preload call instead of a blocking /api/chat generation
+    so cold GPU loading completes in ~5-15s without hitting a 180s client timeout.
+    """
+    _ = think  # Preserved in signature for caller compatibility
     started = time.monotonic()
-    payload = {
+    preload_payload = {
         "model": model_name,
-        "messages": [{"role": "user", "content": "ping"}],
+        "prompt": "",
         "stream": False,
-        "think": bool(think),
         "keep_alive": "15m",
-        "options": {"num_predict": 1, "temperature": 0},
     }
     req = urllib.request.Request(
-        f"{OLLAMA_API_BASE}/api/chat",
-        data=json.dumps(payload).encode("utf-8"),
+        f"{OLLAMA_API_BASE}/api/generate",
+        data=json.dumps(preload_payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
+    status = "ok"
+    vram_mb = 0
     try:
-        with urllib.request.urlopen(req, timeout=180.0) as resp:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
             resp.read()
-    except Exception as exc:  # noqa: BLE001 - log warning without aborting batch
-        print(f"[setup] Warmup warning: {type(exc).__name__}: {exc}", flush=True)
+        with urllib.request.urlopen(f"{OLLAMA_API_BASE}/api/ps", timeout=10.0) as ps_resp:
+            ps_data = json.loads(ps_resp.read().decode("utf-8", errors="replace"))
+        for entry in ps_data.get("models") or []:
+            if isinstance(entry, dict) and str(entry.get("name", "")).startswith(model_name):
+                vram_mb = int(round(int(entry.get("size_vram") or 0) / (1024 * 1024)))
+                break
+    except Exception as exc:  # noqa: BLE001 - log clear diagnostic without crashing batch
+        status = f"warning:{type(exc).__name__}"
+        print(f"[setup] Preload warning: {type(exc).__name__}: {exc}", flush=True)
     elapsed = round(time.monotonic() - started, 3)
-    print(f"[setup] Model {model_name} warmed up in {elapsed:.1f}s", flush=True)
+    print(
+        f"[setup] Model {model_name} preloaded in {elapsed:.1f}s (status={status}, vram={vram_mb} MiB)",
+        flush=True,
+    )
     return elapsed
 
 

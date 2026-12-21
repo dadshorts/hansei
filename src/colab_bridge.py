@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from typing import Any, Callable, Iterator
 
@@ -45,6 +46,151 @@ _BALANCE_RE = re.compile(
 )
 _RATE_RE = re.compile(r"Usage rate:\s*([0-9]+(?:\.[0-9]+)?)/hr", re.IGNORECASE)
 _ASSIGNMENTS_RE = re.compile(r"Active assignments:\s*(\d+)", re.IGNORECASE)
+
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
+_WIN_USER_PATH_RE = re.compile(r"([A-Za-z]:\\+Users\\+)([^\\/\s\"'`]+)", re.IGNORECASE)
+_LINUX_HOME_PATH_RE = re.compile(r"(/home/)([^/\s\"'`]+)")
+_SAFE_PLACEHOLDER_USERS = frozenset({"demo", "<user>", "user", "runner"})
+
+
+def redact_text(text: str) -> str:
+    """Redact personal emails and local OS user paths before writing persisted artifacts."""
+    if not text:
+        return text
+
+    def _replace_email(match: re.Match[str]) -> str:
+        domain = match.group(1).lower()
+        if domain == "example.com" or domain.endswith(".example.com") or domain.endswith("noreply.github.com"):
+            return match.group(0)
+        return "<redacted-email>"
+
+    def _replace_win_user(match: re.Match[str]) -> str:
+        user = match.group(2)
+        if user.lower() in _SAFE_PLACEHOLDER_USERS:
+            return match.group(0)
+        return f"{match.group(1)}<user>"
+
+    def _replace_linux_user(match: re.Match[str]) -> str:
+        user = match.group(2)
+        if user.lower() in _SAFE_PLACEHOLDER_USERS:
+            return match.group(0)
+        return f"{match.group(1)}<user>"
+
+    cleaned = _EMAIL_RE.sub(_replace_email, text)
+    cleaned = _WIN_USER_PATH_RE.sub(_replace_win_user, cleaned)
+    cleaned = _LINUX_HOME_PATH_RE.sub(_replace_linux_user, cleaned)
+    return cleaned
+
+
+def redact_for_artifact(obj: Any) -> Any:
+    """Recursively redact personal emails and local user paths in JSON-serializable data."""
+    if isinstance(obj, str):
+        return redact_text(obj)
+    if isinstance(obj, list):
+        return [redact_for_artifact(item) for item in obj]
+    if isinstance(obj, dict):
+        return {k: redact_for_artifact(v) for k, v in obj.items()}
+    return obj
+
+
+def _run_with_startup_heartbeat(
+    argv: list[str],
+    *,
+    startup_timeout: float | None,
+    wall_timeout: float,
+    popen_factory: Any = subprocess.Popen,
+) -> subprocess.CompletedProcess[str]:
+    """Run subprocess (shell=False) and fail fast if no stdout arrives before startup_timeout."""
+    proc = popen_factory(
+        argv,
+        shell=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    stdout_chunks: list[str] = []
+    stderr_chunks: list[str] = []
+    first_stdout = threading.Event()
+    ws_lost = threading.Event()
+
+    def _drain(stream: Any, bucket: list[str], *, is_stdout: bool) -> None:
+        if stream is None:
+            return
+        try:
+            for line in iter(stream.readline, ""):
+                bucket.append(line)
+                if is_stdout and line:
+                    first_stdout.set()
+                elif not is_stdout and "Connection was lost" in line:
+                    ws_lost.set()
+        finally:
+            try:
+                stream.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    t_out = threading.Thread(target=_drain, args=(proc.stdout, stdout_chunks), kwargs={"is_stdout": True}, daemon=True)
+    t_err = threading.Thread(target=_drain, args=(proc.stderr, stderr_chunks), kwargs={"is_stdout": False}, daemon=True)
+    t_out.start()
+    t_err.start()
+
+    def _terminate_and_collect() -> tuple[str, str]:
+        try:
+            proc.terminate()
+            proc.wait(timeout=3.0)
+        except Exception:  # noqa: BLE001
+            try:
+                proc.kill()
+                proc.wait(timeout=3.0)
+            except Exception:  # noqa: BLE001
+                pass
+        t_out.join(timeout=2.0)
+        t_err.join(timeout=2.0)
+        return "".join(stdout_chunks), "".join(stderr_chunks)
+
+    start_mono = time.monotonic()
+    wall_deadline = start_mono + max(0.1, float(wall_timeout))
+    startup_deadline = (
+        min(wall_deadline, start_mono + max(0.1, float(startup_timeout)))
+        if startup_timeout is not None
+        else None
+    )
+
+    while proc.poll() is None:
+        now = time.monotonic()
+        if now >= wall_deadline:
+            out_s, err_s = _terminate_and_collect()
+            raise subprocess.TimeoutExpired(cmd=argv, timeout=wall_timeout, output=out_s, stderr=err_s)
+        if startup_deadline is not None and not first_stdout.is_set():
+            if ws_lost.is_set():
+                out_s, err_s = _terminate_and_collect()
+                raise RemoteExecutionError(
+                    "colab exec lost Jupyter websocket before worker started",
+                    stdout=out_s,
+                    stderr=err_s,
+                    timed_out=True,
+                )
+            if now >= startup_deadline:
+                out_s, err_s = _terminate_and_collect()
+                raise RemoteExecutionError(
+                    f"colab exec startup heartbeat timed out after {startup_timeout:.1f}s "
+                    "(no worker output — likely dropped Colab websocket)",
+                    stdout=out_s,
+                    stderr=err_s,
+                    timed_out=True,
+                )
+        time.sleep(0.05)
+
+    t_out.join(timeout=5.0)
+    t_err.join(timeout=5.0)
+    return subprocess.CompletedProcess(
+        args=argv,
+        returncode=int(proc.returncode or 0),
+        stdout="".join(stdout_chunks),
+        stderr="".join(stderr_chunks),
+    )
 
 
 class ColabBridgeError(RuntimeError):
@@ -375,7 +521,7 @@ class ColabBridge:
             raise ColabBridgeError(f"wslpath -u returned empty output for {raw!r}")
         return wsl_path
 
-    def whoami(self, *, timeout: float = 30.0) -> WhoamiInfo:
+    def whoami(self, *, timeout: float = 45.0) -> WhoamiInfo:
         """Run ``colab whoami`` and parse auth provider and email."""
         try:
             proc = self._run_colab("whoami", timeout=timeout)
@@ -414,7 +560,10 @@ class ColabBridge:
     def session_status(self, session_name: str, *, timeout: float = 30.0) -> str:
         """Run ``colab status -s <session>`` and return combined output."""
         _validate_session_name(session_name)
-        proc = self._run_colab("status", "-s", session_name, timeout=timeout)
+        try:
+            proc = self._run_colab("status", "-s", session_name, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            raise ProvisionError(f"colab status -s {session_name} timed out") from exc
         if proc.returncode != 0:
             raise ProvisionError(
                 f"colab status failed ({proc.returncode}): {(proc.stderr or proc.stdout).strip()}"
@@ -641,7 +790,7 @@ class ColabBridge:
             "usage_after": None,
             "error": None,
         }
-        _atomic_write_json(resolved_lockfile, lock_data)
+        _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
 
         active_session = ColabSession(
             bridge=self,
@@ -663,7 +812,7 @@ class ColabBridge:
             )
             lock_data["gpu_name"] = gpu_info.gpu_name
             lock_data["gpu_vram_mb"] = gpu_info.gpu_vram_mb
-            _atomic_write_json(resolved_lockfile, lock_data)
+            _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
             yield active_session
         except BaseException as exc:
             primary_error = exc
@@ -711,7 +860,7 @@ class ColabBridge:
             else:
                 lock_data["status"] = "stopped"
 
-            _atomic_write_json(resolved_lockfile, lock_data)
+            _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
 
             if primary_error is None and not verified_zero_active:
                 raise TeardownError(
@@ -831,6 +980,7 @@ class ColabSession:
         *,
         inactivity_timeout: float = 120.0,
         wall_timeout: float | None = None,
+        startup_timeout: float | None = 60.0,
         require_sentinel: bool = True,
         sentinel: str = COMPLETION_SENTINEL,
     ) -> ExecResult:
@@ -852,7 +1002,14 @@ class ColabSession:
             str(float(inactivity_timeout)),
         )
         try:
-            proc = self._bridge._run_subprocess(argv, timeout=hard_timeout)
+            if self._bridge._command_runner is None and startup_timeout is not None:
+                proc = _run_with_startup_heartbeat(
+                    argv,
+                    startup_timeout=min(float(startup_timeout), hard_timeout),
+                    wall_timeout=hard_timeout,
+                )
+            else:
+                proc = self._bridge._run_subprocess(argv, timeout=hard_timeout)
         except subprocess.TimeoutExpired as exc:
             raise RemoteExecutionError(
                 f"colab exec timed out after {hard_timeout:.1f}s for {script.name}",

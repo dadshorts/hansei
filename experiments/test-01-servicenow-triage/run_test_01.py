@@ -29,7 +29,7 @@ REPO_ROOT = EXPERIMENT_DIR.parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.colab_bridge import ColabBridge, RemoteExecutionError  # noqa: E402
+from src.colab_bridge import ColabBridge, RemoteExecutionError, redact_for_artifact  # noqa: E402
 from src.triage_policy import evaluate_policy  # noqa: E402
 from src.triage_retro import generate_retro  # noqa: E402
 from src.triage_sampler import build_batch  # noqa: E402
@@ -72,7 +72,8 @@ def _utc_now_iso() -> str:
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    sanitized = redact_for_artifact(payload)
+    path.write_text(json.dumps(sanitized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
