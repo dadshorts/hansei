@@ -841,11 +841,11 @@ def evaluate_triage_pipeline(
     }
 
 
-def _warmup_model(model_name: str, think: bool = False, *, timeout_sec: float = 60.0) -> float:
+def _warmup_model(model_name: str, think: bool = False, *, timeout_sec: float = 240.0) -> float:
     """Preload the model into GPU VRAM via /api/generate (empty prompt) + /api/ps verification.
 
-    Uses Ollama's official zero-token preload call instead of a blocking /api/chat generation
-    so cold GPU loading completes in ~5-15s without hitting a 180s client timeout.
+    Fresh Colab Tesla T4 VMs take ~185-190s to cold-load qwen3.5:4b into VRAM; using
+    timeout_sec=240.0 ensures preload completes cleanly with HTTP 200 so CASE_001 never times out.
     """
     _ = think  # Preserved in signature for caller compatibility
     started = time.monotonic()

@@ -1236,7 +1236,7 @@ class TestV3Gate1BAndGate2Pipeline(unittest.TestCase):
             url = getattr(req, "full_url", "")
             body = json.loads(getattr(req, "data", b"{}").decode("utf-8"))
             seen_requests.append((url, body))
-            self.assertLessEqual(timeout, 60.0)
+            self.assertGreaterEqual(timeout, 240.0)
             return _FakeResp(json.dumps({"model": "qwen3.5:4b", "done": True, "done_reason": "load"}).encode("utf-8"))
 
         with patch.object(self.worker.urllib.request, "urlopen", side_effect=fake_urlopen):

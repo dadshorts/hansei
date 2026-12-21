@@ -721,7 +721,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     output = dict(summary)
     output["summary_path"] = str(summary_path)
-    print(json.dumps(output, indent=2))
+    print(json.dumps(redact_for_artifact(output), indent=2))
     return exit_code
 
 
