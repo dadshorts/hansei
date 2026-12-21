@@ -485,6 +485,10 @@ def run_test_01(
 
                 sess.download(f"{REMOTE_OUT_DIR}/predictions.jsonl", predictions_path)
                 sess.download(f"{REMOTE_OUT_DIR}/worker_meta.json", worker_meta_path)
+                try:
+                    sess.download(f"{REMOTE_OUT_DIR}/ollama_serve.log", out_dir / "ollama_serve.log")
+                except Exception:  # noqa: BLE001 - diagnostic log is best-effort
+                    pass
         except RemoteExecutionError as exc:
             bridge_error = f"{type(exc).__name__}: {exc}"
             (out_dir / "worker_stdout.log").write_text(exc.stdout or "", encoding="utf-8")
