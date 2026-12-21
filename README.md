@@ -40,6 +40,8 @@ Google Colab GPU Runtime (/content/hansei_job/)
 
 - **Bridge specification:** [docs/colab-connection-spec.md](docs/colab-connection-spec.md)
 - **Dataset attribution & local-only hygiene:** [ATTRIBUTION.md](ATTRIBUTION.md)
+- **Whole-Process Meta-Retro (Test 0 → Test 1):** [docs/process-retro-test-01.md](docs/process-retro-test-01.md)
+- **Test 2+ Build Pre-Flight Checklist (10 binary gates):** [docs/build-preflight-checklist.md](docs/build-preflight-checklist.md)
 
 ---
 
