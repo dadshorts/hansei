@@ -79,32 +79,44 @@ Every run exports OpenTelemetry traces (`out/jaeger_trace.json` + OTLP/HTTP push
 | **Live v4** | *Shokunin* contract alignment (`preflight_v2.md` + `decision_schema.json` + automated drift unit test) | `runs/v4_qwen35_4b_docs_schema_aligned/` | Zero code change eliminated **100% of `F2`** (`8 → 0`) and jumped Green Accuracy `62.9% → 88.6%`, proving empirically that prompting a 4B model still hits a table-lookup ceiling on 4 `AUTO_ROUTE` cases (`CASE_008` hallucinated `Group 72`). |
 | **Live v5** | Deterministic **Gate 3** check + dedicated LLM note drafter | `runs/v5_qwen35_4b_gate3_python_llm_note/` | Kept `8/8` Gate 3 pass rate while making Gate 3 LLM calls **2.69x faster** (`1.06s` vs. `2.87s` on the 8 Gate 3 cases in `v4`); exposed that free-form `{"note": "string"}` let `Awaiting User Info` tickets drift into vague summaries. |
 | **v6** | 4-slot structured Gate 3 note schema + deterministic **Gate 4** routing | `runs/v6_qwen35_4b_full_hybrid_schema_note/` | Achieved **`50/50` (`100.0%`)**, **`F1=F2=F3=F4=F5=0`**, **`0` error spans in Jaeger**, uniform actionable work notes, and **`101.8s` (`2.04s`/case)** inference (**3.67x faster than v1**). |
-| **Live v7 (Model Swap)** | Single-variable swap: `qwen3.5:4b` (VLM+SSM) → **`qwen3:4b-instruct-2507-q4_K_M`** (pure text-only dense) on exact `v6` pipeline | `runs/v7_qwen3_4b_text_only/` | Kept **`50/50` (`100.0%`)**, cut wall time **`-67s`** (`435.7s → 368.7s`), cut steady-state latency **`32%`** (`1.37s`/case, KV cache working: `300/444` tokens cached, `62–65 tok/s`), and lowered cost (`0.07` CUs) — **but human inspection caught silent slot drift** on the 3 `Awaiting User Info` Gate 3 notes (`requested_from: "Awaiting User Info"`, `unblock_action: "INC#"`). |
+| **Live v7 (Model Swap)** | Single-variable swap: `qwen3.5:4b` (VLM+SSM) → **`qwen3:4b-instruct-2507-q4_K_M`** (pure text-only dense) on exact `v6` pipeline (`T4`) | `runs/v7_qwen3_4b_text_only/` | Kept **`50/50` (`100.0%`)**, cut wall time **`-67s`** (`435.7s → 368.7s`), cut steady-state latency **`32%`** (`1.37s`/case, KV cache working: `300/444` tokens cached, `62–65 tok/s`), and lowered cost (`0.07` CUs) — **but human inspection caught silent slot drift** on the 3 `Awaiting User Info` Gate 3 notes (`requested_from: "Awaiting User Info"`, `unblock_action: "INC#"`). |
+| **Live v8 (HW Matrix)** | Hardware swap: **`qwen3.5:4b`** on **`NVIDIA L4`** (`23 GB`, `12 vCPU`) vs. `T4` baseline | `runs/v8_qwen35_4b_l4/` | **`50/50` (`100.0%`)**, clean Gate 3 notes identical to `v6`, `2.86x` faster prefill (`3,985 tok/s`), `23%` faster steady-state (`75.0s` vs `98.0s`), **but `41s` slower end-to-end (`474.2s`) and `0.29` CUs** due to `104s` L4 allocation wait. |
+| **Live v9 (HW Matrix)** | Hardware swap: **`qwen3:4b-instruct-2507-q4_K_M`** on **`NVIDIA L4`** (`23 GB`, `12 vCPU`) vs. `v7` `T4` | `runs/v9_qwen3_4b_text_only_l4/` | **`50/50` (`100.0%`)**, fastest steady-state (`51.8s` / `1.06s`/case, `3,835 tok/s` prefill, `77.2 tok/s` gen), identical model-level slot drift to `v7` (proving hardware determinism), **but `58s` slower end-to-end (`426.3s`) and `0.11` CUs** due to `155s` L4 allocation wait. |
 
 ---
 
-## 4B. Controlled Model-Swap Study (**v6 vs v7**: Speed & Cost vs. Silent Quality Drift)
+## 4B. Controlled 2×2 Hardware × Model Study (**v6–v9**: T4 vs. L4 × Multimodal vs. Text-Only)
 
-To test *kanso* model selection (removing the unused `644 MiB` vision projector and hybrid SSM layers from a text-only pipeline), `v7_qwen3_4b_text_only` ran the exact same `v6` architecture and 50 UCI tickets (`seed=20261216`) on a fresh Colab `Tesla T4` with **`qwen3:4b-instruct-2507-q4_K_M`**:
+To test *kanso* model selection (dropping unused vision/SSM layers) and hardware right-sizing (`Tesla T4` vs. `NVIDIA L4`), we ran the exact same `v6` pipeline and 50 UCI tickets (`seed=20261216`) across all four cells of a 2×2 matrix:
 
-| Metric | `v6` (`qwen3.5:4b` VLM+SSM) | `v7` (`qwen3:4b-instruct-2507` Text-Only) | Delta / Finding |
-|---|---:|---:|---|
-| **Automated Score (`50` cases)** | **50/50 (`100.0%`)** (`F1–F5=0`) | **50/50 (`100.0%`)** (`F1–F5=0`) | Identical automated pass |
-| **Model Pull** | `30.0s` *(diag: `32.0s`)* | **`22.0s`** (`2.32 GiB`) | **`-10s` faster** |
-| **Server Cold Load (`warmup_sec`)** | `91.8s` *(diag)* / `180.1s` *(orig timeout)* | **`88.5s`** (`llama-server`: `86.95s`) | Proved `~87s` is fresh-T4 CUDA/CPU init, not just vision |
-| **First-Prompt Init (`CASE_001`)** | `99.0s` *(diag)* | **`62.0s`** (`60.7s` prompt eval) | **`-37.0s` (`37%` faster)** |
-| **Steady-State (Cases 2–50)** | `97.9s` (`2.00s`/case, `2.11s`/call) | **`67.0s`** (`1.37s`/case, **`1.45s`/call**) | **`32%` faster**; KV cache works (`300/444` cached, `81ms` vs `327ms`) |
-| **Token Generation** | `47.1 tok/s` | **`62.2–64.6 tok/s`** | **`+35%` faster** |
-| **Total End-to-End Wall Time** | `435.7s` (`7m 16s`) | **`368.7s` (`6m 09s`)** | **`-67.0s` faster** |
-| **Compute Units (`-cu_delta`)** | `0.11` CUs | **`0.07` CUs** (`0` active) | **`36%` cheaper** |
-| **Human Note Audit (`Awaiting User Info`, 3 cases)** | **Clean:** `Requested from: Caller 4636` / `Unblock: Update ticket INC0018514...` | **Silent Drift:** `Requested from: Awaiting User Info` / `Unblock: INC0018514` | **Speed ↑, Cost ↓, Quality ↓ in 1 slot** — proves evals must validate slot *semantics*, not only non-empty strings. |
+| Metric | **`qwen3.5:4b` on T4** (`v6` / `v6_diag`) | **`qwen3.5:4b` on L4** (`v8`) | **`qwen3-2507` on T4** (`v7`) | **`qwen3-2507` on L4** (`v9`) |
+|---|---:|---:|---:|---:|
+| **GPU / Host vCPUs** | Tesla T4 (`15 GB`) / `2 vCPU` | NVIDIA L4 (`23 GB`) / `12 vCPU` | Tesla T4 (`15 GB`) / `2 vCPU` | NVIDIA L4 (`23 GB`) / `12 vCPU` |
+| **Automated Score (`50` cases)** | **50/50 (`100.0%`)** (`F1–F5=0`) | **50/50 (`100.0%`)** (`F1–F5=0`) | **50/50 (`100.0%`)** (`F1–F5=0`) | **50/50 (`100.0%`)** (`F1–F5=0`) |
+| **Human Note Audit (`Awaiting User Info`, 3 cases)** | **Clean** (`Caller 4636` / full action) | **Clean** (`Caller 4636` / full action) | Silent drift (`Awaiting User Info` / `INC#`) | Silent drift (`Awaiting User Info` / `INC#`) |
+| **Colab Provision + Teardown** | `~50s` | **`~160s`** (`104s` alloc) | `~56s` | **`~181s`** (`155s` alloc) |
+| **Ollama Install (`apt` + `tar`)** | `59.4s` | **`40.3s`** | `69.2s` | **`32.2s`** |
+| **Model Pull** | `32.0s` *(orig: `30.0s`)* | `26.0s` | **`22.0s`** (`2.32 GiB`) | `24.0s` |
+| **Server Cold Load (`llama-server`)** | `90.0s` (`warmup 91.8s`) | `77.4s` (`warmup 78.4s`) | `87.0s` (`warmup 88.5s`) | **`72.5s`** (`warmup 73.5s`) |
+| **First-Prompt CUDA Init (`CASE_001`)** | `99.0s` | `90.2s` | `62.0s` | **`60.4s`** |
+| **Steady-State (Cases 2–50)** | `98.0s` (`2.00s`/case) | `75.0s` (`1.53s`/case) | `67.0s` (`1.37s`/case) | **`51.8s` (`1.06s`/case)** |
+| **Steady Prefill / Gen Speed** | `1,395` / `47.1 tok/s` | **`3,985`** / `55.0 tok/s` | `1,771` / `62.2 tok/s` | **`3,835`** / `77.2 tok/s` |
+| **KV Prompt Cache Reuse** | Broken (`0` cached — hybrid SSM) | Broken (`0` cached — hybrid SSM) | **Working (`300/444` cached)** | **Working (`300/444` cached)** |
+| **Total End-to-End Wall Time** | **`433.3s` (`7m 13s`)** | `474.2s` (`7m 54s`) | **`368.7s` (`6m 09s`)** | `426.3s` (`7m 06s`) |
+| **Compute Units (`-cu_delta`)** | **`0.03–0.11` CUs** | `0.29` CUs | **`0.07` CUs** | `0.11` CUs |
+
+### Key Architect Lessons Learned
+1. **`T4` beats `L4` on end-to-end wall time *and* cost for short 4B–8B cold runs:** L4 cut steady-state time `23%` (`51.8s` vs `67.0s`) and halved `apt/tar` install time (`12 vCPU` vs `2 vCPU`), but Colab's `104–155s` L4 allocation wait made total wall time **`41–58s` slower** at **1.6×–4× higher CU cost**.
+2. **Cold load (`~73–90s`) + Call #1 CUDA init (`~60–99s`) is largely hardware-invariant on stateless VMs:** Upgrading T4 → L4 only saved `~13s` on `llama-server` boot and `~2–9s` on Call #1. The real lever for sub-2-minute iteration is **warm-session reuse** (paying setup once so batches run in `52–98s` flat).
+3. **Memory-bandwidth physics explains where `L4` *does* win:** For short-output 4B token generation, L4 (`300 GB/s`) and T4 (`320 GB/s`) have nearly identical memory bandwidth (only `+17%–24%` decode gain), whereas L4 crushed compute-bound **prefill (`2.2×–2.9×` faster at `3,835–3,985 tok/s`)**. Rule of thumb: use **`T4`** for 4B–8B short batches; step up to **`L4`** for `14B–26B` models (`>15 GB` VRAM), long-context RAG (prefill-heavy), or multi-hundred-case warm sweeps.
+4. **Hardware invariance + contract hardening over model-shopping:** Both models behaved identically on T4 and L4 — proving `v7`/`v9`'s Gate 3 slot drift (`requested_from: "Awaiting User Info"`, `unblock_action: "INC#"`) is purely model-level. **Bottom line:** pair **`qwen3:4b-instruct-2507` on `T4`** (fastest + cheapest) with **semantic Gate 3 slot constraints** (deterministic `requested_from` + verifier checks rejecting state names / bare ticket IDs) rather than paying for a heavier model to mask a loose schema.
 
 ---
 
 ## 5. Data Hygiene & Verification Checklist
 
 - [x] `git ls-files "*.csv" "*.zip"` contains zero raw UCI 498 files (dataset remains local under `agent-loop-data/uci-498/`).
-- [x] Deterministic `batch_50.jsonl` (`sha256: 441a895e...`) and `batch_50_inputs.jsonl` (`sha256: 9f671dcd...`) identical across all 7 live runs (`v1`–`v7`, `seed=20261216`).
+- [x] Deterministic `batch_50.jsonl` (`sha256: 441a895e...`) and `batch_50_inputs.jsonl` (`sha256: 9f671dcd...`) identical across all 9 live runs (`v1`–`v9`, `seed=20261216`).
 - [x] `python -m unittest discover -s tests -t . -v` passes **45/45** offline (18 bridge + 27 triage/verifier/pipeline/drift tests, `0` CUs).
 - [x] `run_test_01.py --mode dry-run --dry-run-plant-failures` verified all 5 failure classes caught at `0` CUs.
 - [x] Every live run executed inside **1** Colab `Tesla T4` VM and ended with `finally: colab stop` (`verified_zero_active: true`, `Active assignments: 0`).

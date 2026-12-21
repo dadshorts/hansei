@@ -1,0 +1,24 @@
+[setup] GPU=NVIDIA L4 (23034 MiB) | cases=50 | model=qwen3.5:4b | think=False | gate1=True | gate2=True | gate3=True | gate4=True
+[setup] Installing zstd via apt-get...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 40.3s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3.5:4b...
+[setup] Pulling qwen3.5:4b (16s elapsed)...
+[setup] Model qwen3.5:4b pulled in 26.0s
+[setup] Model qwen3.5:4b capabilities=['completion', 'vision', 'tools', 'thinking'] (supports_thinking=True)
+[setup] Model qwen3.5:4b preloaded in 78.4s (status=ok, vram=2990 MiB)
+[01/50] CASE_001 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (90177ms)
+[05/50] CASE_005 -> AUTO_ROUTE [gate1b_llm_then_deterministic_gate4] (1659ms)
+[10/50] CASE_010 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (1851ms)
+[15/50] CASE_015 -> AUTO_ROUTE [gate1b_llm_then_deterministic_gate4] (1650ms)
+[20/50] CASE_020 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[25/50] CASE_025 -> REQUEST_INFO [deterministic_gate3_with_llm_note] (3372ms)
+[30/50] CASE_030 -> AUTO_ROUTE [gate1b_llm_then_deterministic_gate4] (1672ms)
+[35/50] CASE_035 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[40/50] CASE_040 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (1682ms)
+[45/50] CASE_045 -> NO_ACTION_ESCALATE [deterministic_gate1_guardrail] (1ms)
+[50/50] CASE_050 -> ESCALATE_PRIORITY [gate1b_llm_then_deterministic_gate2] (1653ms)
+[done] Wrote 50 predictions (parse_errors=0, avg_latency_ms=3303.14)
+__HANSEI_JOB_OK__
