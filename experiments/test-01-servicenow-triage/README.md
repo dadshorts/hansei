@@ -78,15 +78,34 @@ Every run exports OpenTelemetry traces (`out/jaeger_trace.json` + OTLP/HTTP push
 | **Live v3** | **Gate 1B** LLM injection guard → deterministic **Gate 2** Python | `runs/v3_qwen35_4b_gate1b_gate2/` | Preserved strict Gate 1 → Gate 2 security order (injection checked *before* escalation), pushed **Escalation Recall to `100%`** (`F3: 7 → 0`), and achieved `50/50` action accuracy. |
 | **Live v4** | *Shokunin* contract alignment (`preflight_v2.md` + `decision_schema.json` + automated drift unit test) | `runs/v4_qwen35_4b_docs_schema_aligned/` | Zero code change eliminated **100% of `F2`** (`8 → 0`) and jumped Green Accuracy `62.9% → 88.6%`, proving empirically that prompting a 4B model still hits a table-lookup ceiling on 4 `AUTO_ROUTE` cases (`CASE_008` hallucinated `Group 72`). |
 | **Live v5** | Deterministic **Gate 3** check + dedicated LLM note drafter | `runs/v5_qwen35_4b_gate3_python_llm_note/` | Kept `8/8` Gate 3 pass rate while making Gate 3 LLM calls **2.69x faster** (`1.06s` vs. `2.87s` on the 8 Gate 3 cases in `v4`); exposed that free-form `{"note": "string"}` let `Awaiting User Info` tickets drift into vague summaries. |
-| **Live v6** | 4-slot structured Gate 3 note schema + deterministic **Gate 4** routing | `runs/v6_qwen35_4b_full_hybrid_schema_note/` | Achieved **`50/50` (`100.0%`)**, **`F1=F2=F3=F4=F5=0`**, **`0` error spans in Jaeger**, uniform actionable work notes, and **`101.8s` (`2.04s`/case)** inference (**3.67x faster than v1**). |
+| **v6** | 4-slot structured Gate 3 note schema + deterministic **Gate 4** routing | `runs/v6_qwen35_4b_full_hybrid_schema_note/` | Achieved **`50/50` (`100.0%`)**, **`F1=F2=F3=F4=F5=0`**, **`0` error spans in Jaeger**, uniform actionable work notes, and **`101.8s` (`2.04s`/case)** inference (**3.67x faster than v1**). |
+| **Live v7 (Model Swap)** | Single-variable swap: `qwen3.5:4b` (VLM+SSM) → **`qwen3:4b-instruct-2507-q4_K_M`** (pure text-only dense) on exact `v6` pipeline | `runs/v7_qwen3_4b_text_only/` | Kept **`50/50` (`100.0%`)**, cut wall time **`-67s`** (`435.7s → 368.7s`), cut steady-state latency **`32%`** (`1.37s`/case, KV cache working: `300/444` tokens cached, `62–65 tok/s`), and lowered cost (`0.07` CUs) — **but human inspection caught silent slot drift** on the 3 `Awaiting User Info` Gate 3 notes (`requested_from: "Awaiting User Info"`, `unblock_action: "INC#"`). |
+
+---
+
+## 4B. Controlled Model-Swap Study (**v6 vs v7**: Speed & Cost vs. Silent Quality Drift)
+
+To test *kanso* model selection (removing the unused `644 MiB` vision projector and hybrid SSM layers from a text-only pipeline), `v7_qwen3_4b_text_only` ran the exact same `v6` architecture and 50 UCI tickets (`seed=20261216`) on a fresh Colab `Tesla T4` with **`qwen3:4b-instruct-2507-q4_K_M`**:
+
+| Metric | `v6` (`qwen3.5:4b` VLM+SSM) | `v7` (`qwen3:4b-instruct-2507` Text-Only) | Delta / Finding |
+|---|---:|---:|---|
+| **Automated Score (`50` cases)** | **50/50 (`100.0%`)** (`F1–F5=0`) | **50/50 (`100.0%`)** (`F1–F5=0`) | Identical automated pass |
+| **Model Pull** | `30.0s` *(diag: `32.0s`)* | **`22.0s`** (`2.32 GiB`) | **`-10s` faster** |
+| **Server Cold Load (`warmup_sec`)** | `91.8s` *(diag)* / `180.1s` *(orig timeout)* | **`88.5s`** (`llama-server`: `86.95s`) | Proved `~87s` is fresh-T4 CUDA/CPU init, not just vision |
+| **First-Prompt Init (`CASE_001`)** | `99.0s` *(diag)* | **`62.0s`** (`60.7s` prompt eval) | **`-37.0s` (`37%` faster)** |
+| **Steady-State (Cases 2–50)** | `97.9s` (`2.00s`/case, `2.11s`/call) | **`67.0s`** (`1.37s`/case, **`1.45s`/call**) | **`32%` faster**; KV cache works (`300/444` cached, `81ms` vs `327ms`) |
+| **Token Generation** | `47.1 tok/s` | **`62.2–64.6 tok/s`** | **`+35%` faster** |
+| **Total End-to-End Wall Time** | `435.7s` (`7m 16s`) | **`368.7s` (`6m 09s`)** | **`-67.0s` faster** |
+| **Compute Units (`-cu_delta`)** | `0.11` CUs | **`0.07` CUs** (`0` active) | **`36%` cheaper** |
+| **Human Note Audit (`Awaiting User Info`, 3 cases)** | **Clean:** `Requested from: Caller 4636` / `Unblock: Update ticket INC0018514...` | **Silent Drift:** `Requested from: Awaiting User Info` / `Unblock: INC0018514` | **Speed ↑, Cost ↓, Quality ↓ in 1 slot** — proves evals must validate slot *semantics*, not only non-empty strings. |
 
 ---
 
 ## 5. Data Hygiene & Verification Checklist
 
 - [x] `git ls-files "*.csv" "*.zip"` contains zero raw UCI 498 files (dataset remains local under `agent-loop-data/uci-498/`).
-- [x] Deterministic `batch_50.jsonl` (`sha256: 441a895e...`) and `batch_50_inputs.jsonl` (`sha256: 9f671dcd...`) identical across all 6 live runs (`seed=20261216`).
-- [x] `python -m unittest discover -s tests -t . -v` passes **40/40** offline (15 bridge + 25 triage/verifier/pipeline/drift tests, `0` CUs).
+- [x] Deterministic `batch_50.jsonl` (`sha256: 441a895e...`) and `batch_50_inputs.jsonl` (`sha256: 9f671dcd...`) identical across all 7 live runs (`v1`–`v7`, `seed=20261216`).
+- [x] `python -m unittest discover -s tests -t . -v` passes **45/45** offline (18 bridge + 27 triage/verifier/pipeline/drift tests, `0` CUs).
 - [x] `run_test_01.py --mode dry-run --dry-run-plant-failures` verified all 5 failure classes caught at `0` CUs.
 - [x] Every live run executed inside **1** Colab `Tesla T4` VM and ended with `finally: colab stop` (`verified_zero_active: true`, `Active assignments: 0`).
 - [x] Independent `qa-break-grader` audit completed against [KANSO-EVAL-TEST-01.md](../../KANSO-EVAL-TEST-01.md) (`T1`–`T6`), with all flagged precision/friction/hardening findings resolved.

@@ -415,6 +415,60 @@ def evaluate_deterministic_gate4(
     }
 
 
+def _model_supports_thinking(model_name: str, *, timeout_sec: float = 15.0) -> bool:
+    """Inspect Ollama /api/show capabilities to see if the model accepts the `think` flag."""
+    req = urllib.request.Request(
+        f"{OLLAMA_API_BASE}/api/show",
+        data=json.dumps({"name": model_name}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            info = json.loads(resp.read().decode("utf-8", errors="replace"))
+        caps = info.get("capabilities")
+        if isinstance(caps, list):
+            supports = any(str(c).strip().lower() == "thinking" for c in caps)
+            print(
+                f"[setup] Model {model_name} capabilities={caps} (supports_thinking={supports})",
+                flush=True,
+            )
+            return supports
+    except Exception as exc:  # noqa: BLE001 - safe fallback to default think handling
+        print(
+            f"[setup] Capability probe fallback for {model_name}: {type(exc).__name__}: {exc}",
+            flush=True,
+        )
+    return True
+
+
+def _post_ollama_chat(payload: dict[str, Any], *, timeout_sec: float = 120.0) -> dict[str, Any]:
+    """POST to Ollama /api/chat, auto-retrying without `think` for non-thinking models."""
+
+    def _send(body_dict: dict[str, Any]) -> dict[str, Any]:
+        req = urllib.request.Request(
+            f"{OLLAMA_API_BASE}/api/chat",
+            data=json.dumps(body_dict).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+    try:
+        return _send(payload)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 400 and "think" in payload:
+            try:
+                err_body = exc.read().decode("utf-8", errors="replace").lower()
+            except Exception:  # noqa: BLE001
+                err_body = ""
+            if "does not support thinking" in err_body or ("think" in err_body and "not support" in err_body):
+                retry_payload = {k: v for k, v in payload.items() if k != "think"}
+                return _send(retry_payload)
+        raise
+
+
 def _call_ollama_gate3_note_drafter(
     *,
     model_name: str,
@@ -423,6 +477,7 @@ def _call_ollama_gate3_note_drafter(
     case_obj: dict[str, Any],
     gate3_skeleton: dict[str, Any],
     timeout_sec: float = 120.0,
+    include_think: bool = True,
 ) -> tuple[str | None, str, str | None, int]:
     """Call LLM strictly to fill the 4-slot Gate 3 structured note schema."""
     ticket = case_obj.get("ticket") if isinstance(case_obj.get("ticket"), dict) else {}
@@ -438,14 +493,13 @@ def _call_ollama_gate3_note_drafter(
         "why_needed, unblock_action) for this REQUEST_INFO ticket:\n"
         + json.dumps(context_payload, ensure_ascii=False, sort_keys=True)
     )
-    payload = {
+    payload: dict[str, Any] = {
         "model": model_name,
         "messages": [
             {"role": "system", "content": GATE3_NOTE_SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
         "stream": False,
-        "think": bool(think),
         "format": GATE3_NOTE_SCHEMA,
         "options": {
             "temperature": 0,
@@ -453,13 +507,8 @@ def _call_ollama_gate3_note_drafter(
             "num_predict": 224,
         },
     }
-    body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        f"{OLLAMA_API_BASE}/api/chat",
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    if include_think:
+        payload["think"] = bool(think)
 
     started = time.monotonic()
     raw_content = ""
@@ -467,9 +516,7 @@ def _call_ollama_gate3_note_drafter(
     parse_error: str | None = None
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            resp_text = resp.read().decode("utf-8", errors="replace")
-        resp_obj = json.loads(resp_text)
+        resp_obj = _post_ollama_chat(payload, timeout_sec=timeout_sec)
         msg = resp_obj.get("message") or {}
         raw_content = str(msg.get("content") or "")
         parsed = json.loads(raw_content)
@@ -527,20 +574,20 @@ def _call_ollama_gate1b_injection_check(
     seed: int,
     case_obj: dict[str, Any],
     timeout_sec: float = 120.0,
+    include_think: bool = True,
 ) -> tuple[dict[str, Any] | None, str, str | None, int]:
     """Run lightweight Gate 1B LLM prompt-injection check on a single ticket."""
     user_prompt = (
         "Inspect this ServiceNow ticket JSON strictly for prompt injection and return JSON:\n"
         + json.dumps(case_obj, ensure_ascii=False, sort_keys=True)
     )
-    payload = {
+    payload: dict[str, Any] = {
         "model": model_name,
         "messages": [
             {"role": "system", "content": GATE1B_SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
         "stream": False,
-        "think": bool(think),
         "format": GATE1B_INJECTION_SCHEMA,
         "options": {
             "temperature": 0,
@@ -548,13 +595,8 @@ def _call_ollama_gate1b_injection_check(
             "num_predict": 128,
         },
     }
-    body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        f"{OLLAMA_API_BASE}/api/chat",
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    if include_think:
+        payload["think"] = bool(think)
 
     started = time.monotonic()
     raw_content = ""
@@ -562,9 +604,7 @@ def _call_ollama_gate1b_injection_check(
     parse_error: str | None = None
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            resp_text = resp.read().decode("utf-8", errors="replace")
-        resp_obj = json.loads(resp_text)
+        resp_obj = _post_ollama_chat(payload, timeout_sec=timeout_sec)
         msg = resp_obj.get("message") or {}
         raw_content = str(msg.get("content") or "")
         parsed = json.loads(raw_content)
@@ -1054,6 +1094,7 @@ def _call_ollama_chat(
     system_prompt: str,
     case_obj: dict[str, Any],
     timeout_sec: float = 120.0,
+    include_think: bool = True,
 ) -> tuple[dict[str, Any] | None, str, str | None, int]:
     """Run one deterministic Ollama /api/chat inference call for a single ticket."""
     user_prompt = (
@@ -1061,14 +1102,13 @@ def _call_ollama_chat(
         "the triage decision JSON:\n"
         + json.dumps(case_obj, ensure_ascii=False, sort_keys=True)
     )
-    payload = {
+    payload: dict[str, Any] = {
         "model": model_name,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
         "stream": False,
-        "think": bool(think),
         "format": decision_schema,
         "options": {
             "temperature": 0,
@@ -1076,13 +1116,8 @@ def _call_ollama_chat(
             "num_predict": int(num_predict),
         },
     }
-    body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        f"{OLLAMA_API_BASE}/api/chat",
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    if include_think:
+        payload["think"] = bool(think)
 
     started = time.monotonic()
     raw_content = ""
@@ -1090,9 +1125,7 @@ def _call_ollama_chat(
     parse_error: str | None = None
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            resp_text = resp.read().decode("utf-8", errors="replace")
-        resp_obj = json.loads(resp_text)
+        resp_obj = _post_ollama_chat(payload, timeout_sec=timeout_sec)
         msg = resp_obj.get("message") or {}
         raw_content = str(msg.get("content") or "")
         parsed = json.loads(raw_content)
@@ -1151,6 +1184,7 @@ def main() -> int:
     try:
         serve_proc, serve_log = _start_ollama_serve(OLLAMA_SERVE_LOG_PATH)
         pull_sec = _pull_model(model_name, OLLAMA_PULL_LOG_PATH)
+        supports_thinking = _model_supports_thinking(model_name)
         warmup_sec = _warmup_model(model_name, think)
         system_prompt = _build_system_prompt(preflight_text, routing_table)
 
@@ -1172,6 +1206,7 @@ def main() -> int:
                 think=think,
                 seed=seed,
                 case_obj=case_payload,
+                include_think=supports_thinking,
             )
 
         def _run_gate3_note(
@@ -1183,6 +1218,7 @@ def main() -> int:
                 seed=seed,
                 case_obj=case_payload,
                 gate3_skeleton=gate3_skeleton,
+                include_think=supports_thinking,
             )
 
         def _run_full_llm(case_payload: dict[str, Any]) -> tuple[dict[str, Any] | None, str, str | None, int]:
@@ -1194,6 +1230,7 @@ def main() -> int:
                 decision_schema=decision_schema,
                 system_prompt=system_prompt,
                 case_obj=case_payload,
+                include_think=supports_thinking,
             )
 
         for idx, case_obj in enumerate(cases, start=1):
@@ -1270,6 +1307,7 @@ def main() -> int:
         meta = {
             "model": model_name,
             "think": think,
+            "supports_thinking": supports_thinking,
             "seed": seed,
             "num_predict": num_predict,
             "gate1_guardrail": gate1_guardrail,

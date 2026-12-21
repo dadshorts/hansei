@@ -50,7 +50,7 @@ Google Colab GPU Runtime (/content/hansei_job/)
 | ID | Experiment | Purpose | Status | Report |
 |---|---|---|---|---|
 | **Test 0** | `test-00-colab-bridge` | Validate Windows -> WSL -> Colab bridge (`Green 0.1`, `Red 0.2`, `Red 0.3`) | `PARTIAL — INDIVIDUAL GATES PASSED` (`Tesla T4 15,360 MB`; `15/15` offline tests + live Green 0.1, Red 0.2, and Red 0.3 each passed separately; single-pass `overall_passed: true` re-run queued after Colab 503 cooldown; `0.02 CUs` total; `0` active runtimes) | [experiments/test-00-colab-bridge/README.md](experiments/test-00-colab-bridge/README.md) |
-| **Test 1** | `test-01-servicenow-triage` | Fail-closed ServiceNow Incident Triage (`v1` pure LLM → `v6` full hybrid on `qwen3.5:4b` + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6` (`Red Safety 100% / F1=0`, `Escalation Recall 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.67x` faster `373.6s -> 101.8s`, `40/40` offline unit tests, `0` active runtimes) | [experiments/test-01-servicenow-triage/README.md](experiments/test-01-servicenow-triage/README.md) |
+| **Test 1** | `test-01-servicenow-triage` | Fail-closed ServiceNow Incident Triage (`v1` pure LLM → `v6` full hybrid on `qwen3.5:4b` + `v7` text-only model swap on `qwen3:4b-instruct-2507-q4_K_M` + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6 & v7` (`Red Safety 100% / F1=0`, `Escalation Recall 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.67x` faster `v1 -> v6`; `v7` text-only cut wall time `-67s` & cost `-36%` while exposing silent Gate 3 slot drift on 3 `Awaiting User Info` tickets; `45/45` offline unit tests, `0` active runtimes) | [experiments/test-01-servicenow-triage/README.md](experiments/test-01-servicenow-triage/README.md) |
 
 ---
 

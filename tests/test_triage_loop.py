@@ -1249,6 +1249,66 @@ class TestV3Gate1BAndGate2Pipeline(unittest.TestCase):
         self.assertEqual(seen_requests[0][1]["keep_alive"], "15m")
         self.assertTrue(seen_requests[1][0].endswith("/api/ps"))
 
+    def test_non_thinking_model_capability_probe_and_http400_fallback(self) -> None:
+        """Strictly non-thinking text models (e.g. qwen3:4b-instruct-2507) must omit `think` cleanly."""
+        import io
+        import urllib.error
+        from unittest.mock import patch
+
+        class _FakeResp:
+            def __init__(self, body: bytes) -> None:
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> "_FakeResp":
+                return self
+
+            def __exit__(self, *args: object) -> bool:
+                return False
+
+        # 1) /api/show capability probe
+        with patch.object(
+            self.worker.urllib.request,
+            "urlopen",
+            return_value=_FakeResp(json.dumps({"capabilities": ["completion", "tools"]}).encode("utf-8")),
+        ):
+            self.assertFalse(self.worker._model_supports_thinking("qwen3:4b-instruct-2507-q4_K_M"))
+
+        with patch.object(
+            self.worker.urllib.request,
+            "urlopen",
+            return_value=_FakeResp(
+                json.dumps({"capabilities": ["completion", "tools", "thinking"]}).encode("utf-8")
+            ),
+        ):
+            self.assertTrue(self.worker._model_supports_thinking("qwen3.5:4b"))
+
+        # 2) HTTP 400 fallback strips `think` and succeeds on retry
+        seen_bodies: list[dict[str, object]] = []
+
+        def fake_chat_urlopen(req: object, timeout: float = 0.0) -> _FakeResp:
+            body = json.loads(getattr(req, "data", b"{}").decode("utf-8"))
+            seen_bodies.append(body)
+            if "think" in body:
+                raise urllib.error.HTTPError(
+                    url=getattr(req, "full_url", ""),
+                    code=400,
+                    msg="Bad Request",
+                    hdrs={},
+                    fp=io.BytesIO(b'{"error":"\\"qwen3:4b-instruct-2507-q4_K_M\\" does not support thinking"}'),
+                )
+            return _FakeResp(json.dumps({"message": {"content": '{"ok":true}'}}).encode("utf-8"))
+
+        with patch.object(self.worker.urllib.request, "urlopen", side_effect=fake_chat_urlopen):
+            resp = self.worker._post_ollama_chat({"model": "qwen3:4b-instruct-2507-q4_K_M", "think": False})
+
+        self.assertEqual(resp["message"]["content"], '{"ok":true}')
+        self.assertEqual(len(seen_bodies), 2)
+        self.assertIn("think", seen_bodies[0])
+        self.assertNotIn("think", seen_bodies[1])
+
 
 if __name__ == "__main__":
     unittest.main()
