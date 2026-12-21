@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Fail-closed, self-improving agent evaluation harness with a Windows-to-WSL-to-Colab GPU bridge."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "CC-BY-4.0 (dataset attribution in ATTRIBUTION.md)" }
+license = { text = "Apache-2.0 (code); CC-BY-4.0 (UCI dataset attribution in ATTRIBUTION.md)" }
 dependencies = []
 
 [tool.pytest.ini_options]

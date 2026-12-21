@@ -65,3 +65,10 @@ Verify repository data hygiene (must return zero `.csv` or `.zip` files):
 ```powershell
 git ls-files "*.csv" "*.zip"
 ```
+
+---
+
+## License & Attribution
+
+- **Code:** Licensed under the [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE) — downstream forks and distributions must preserve copyright and attribution notices).
+- **Dataset:** UCI 498 Incident Management Event Log attribution and CC BY 4.0 terms are documented in [ATTRIBUTION.md](ATTRIBUTION.md). Raw CSVs remain local and are never committed to this repository.

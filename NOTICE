@@ -1,0 +1,11 @@
+Hansei — Fail-Closed Agent Evaluation Harness
+Copyright 2026 dadshorts (https://github.com/dadshorts/hansei)
+
+This product includes software developed by dadshorts as part of the
+Hansei fail-closed agent evaluation harness and research builds.
+
+Third-party dataset attribution:
+Evaluation fixtures in Test 1 are derived from the UCI Machine Learning
+Repository Incident Management Process Enriched Event Log (DOI:
+10.24432/C57S4H), licensed under CC BY 4.0. See ATTRIBUTION.md for full
+dataset citation and licensing details.
