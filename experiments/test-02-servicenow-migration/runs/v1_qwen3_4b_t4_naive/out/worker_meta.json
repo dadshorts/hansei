@@ -1,0 +1,20 @@
+{
+  "avg_latency_ms": 8958.98,
+  "finished_at_utc": "2026-12-22T03:27:23.454140+00:00",
+  "gpu_name": "Tesla T4",
+  "gpu_vram_mb": 15360,
+  "inference_sec": 448.092,
+  "install_sec": 56.641,
+  "max_steps": 6,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_predict": 192,
+  "parse_errors": 0,
+  "pull_sec": 22.013,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-22T03:17:05.953558+00:00",
+  "supports_thinking": true,
+  "think": false,
+  "total_cases": 50,
+  "total_tool_steps": 293,
+  "warmup_sec": 86.396
+}

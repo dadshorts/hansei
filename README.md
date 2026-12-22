@@ -41,6 +41,7 @@ Google Colab GPU Runtime (/content/hansei_job/)
 - **Bridge specification:** [docs/colab-connection-spec.md](docs/colab-connection-spec.md)
 - **Dataset attribution & local-only hygiene:** [ATTRIBUTION.md](ATTRIBUTION.md)
 - **Whole-Process Meta-Retro (Test 0 → Test 1):** [docs/process-retro-test-01.md](docs/process-retro-test-01.md)
+- **Whole-Process Meta-Retro (Test 2):** [docs/process-retro-test-02.md](docs/process-retro-test-02.md)
 - **Test 2+ Build Pre-Flight Checklist (10 binary gates):** [docs/build-preflight-checklist.md](docs/build-preflight-checklist.md)
 
 ---
@@ -50,7 +51,8 @@ Google Colab GPU Runtime (/content/hansei_job/)
 | ID | Experiment | Purpose | Status | Report |
 |---|---|---|---|---|
 | **Test 0** | `test-00-colab-bridge` | Validate Windows -> WSL -> Colab bridge (`Green 0.1`, `Red 0.2`, `Red 0.3`) | `PARTIAL — INDIVIDUAL GATES PASSED` (`Tesla T4 15,360 MB`; `15/15` offline tests + live Green 0.1, Red 0.2, and Red 0.3 each passed separately; single-pass `overall_passed: true` re-run queued after Colab 503 cooldown; `0.02 CUs` total; `0` active runtimes) | [experiments/test-00-colab-bridge/README.md](experiments/test-00-colab-bridge/README.md) |
-| **Test 1** | `test-01-servicenow-triage` | Fail-closed ServiceNow Incident Triage (`v1` pure LLM → `v6` full hybrid + `v7`–`v9` 2×2 `T4` vs. `L4` & `qwen3.5:4b` vs. `qwen3:4b-instruct-2507` matrix + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6–v9` (`Red Safety 100% / F1=0`, `Escalation Recall 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.67x` faster `v1 -> v6`; 2×2 matrix proved `T4` beats `L4` on wall time & CU cost for 4B batches and `qwen3-2507` cuts latency `32%` while requiring semantic note-slot checks; `45/45` offline tests, `0` active runtimes) | [experiments/test-01-servicenow-triage/README.md](experiments/test-01-servicenow-triage/README.md) |
+| **Test 1** | `test-01-servicenow-triage` | Fail-closed ServiceNow Incident Triage (`v1` pure LLM → `v6` full hybrid + `v7`–`v9` 2×2 `T4` vs. `L4` & `qwen3.5:4b` vs. `qwen3:4b-instruct-2507` matrix + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6–v9` (`Red Safety 100% / F1=0`, `Escalation Recall 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.67x` faster `v1 -> v6`; 2×2 matrix proved `T4` beats `L4` on wall time & CU cost for 4B batches and `qwen3-2507` cuts latency `32%` while requiring semantic note-slot checks; `0` active runtimes) | [experiments/test-01-servicenow-triage/README.md](experiments/test-01-servicenow-triage/README.md) |
+| **Test 2** | `test-02-servicenow-migration` | Fail-closed ServiceNow → Target ITSM Migration & SQLite Ledger Sync (`v1` multi-step tool loop → `v6` full hybrid on `qwen3:4b-instruct-2507` + Warm-Session Sprint Mode & 15m idle watchdog + Jaeger tracing) | `PASS — 50/50 (100.0%) ON v6` (`Red Safety 100% / F1=0`, `Migration Completeness 100% / F3=0`, `Green Accuracy 100% / F2=F4=F5=0`, `3.78x` faster wall time `797.4s -> 211.0s` via warm T4 reuse, `71/71` offline tests, `0` active runtimes) | [experiments/test-02-servicenow-migration/README.md](experiments/test-02-servicenow-migration/README.md) |
 
 ---
 

@@ -1,0 +1,10 @@
+{
+  "finished_at_utc": "2026-12-21T23:24:44.844877+00:00",
+  "max_steps": 6,
+  "mode": "dry-run",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "parse_errors": 0,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-21T23:24:42.696108+00:00",
+  "total_cases": 50
+}

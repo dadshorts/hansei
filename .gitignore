@@ -13,6 +13,8 @@ data/*.zip
 
 # Transient root-level Colab runtime lockfile (keep immutable receipts under experiments/*/runs/)
 /colab_session.json
+.colab_warm_session.json
+.colab_warm_last_stop.json
 
 # Python caches and virtual environments
 __pycache__/

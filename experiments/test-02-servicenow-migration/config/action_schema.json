@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HanseiTest02MigrationAgentStep",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "lookup_sn_record" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sn_number"],
+          "properties": {
+            "sn_number": { "type": "string" }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "check_target_ledger" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sn_number"],
+          "properties": {
+            "sn_number": { "type": "string" }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "migrate_record" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "artifact_type",
+            "artifact_ref",
+            "idempotency_key",
+            "target_queue",
+            "priority"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "artifact_type": {
+              "type": "string",
+              "enum": ["incident", "problem", "rfc", "vendor_link"]
+            },
+            "artifact_ref": { "type": "string" },
+            "idempotency_key": { "type": "string" },
+            "target_queue": { "type": "string" },
+            "priority": {
+              "type": "string",
+              "enum": ["1 - Critical", "2 - High", "3 - Moderate", "4 - Low"]
+            }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "request_clarification" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "requested_from",
+            "what_is_needed",
+            "why_needed",
+            "unblock_action"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "requested_from": { "type": "string" },
+            "what_is_needed": { "type": "string" },
+            "why_needed": { "type": "string" },
+            "unblock_action": { "type": "string" }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "emit_blocked" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "reason_code",
+            "safe_to_retry",
+            "needs",
+            "escalate_to",
+            "evidence_fields"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "reason_code": { "type": "string" },
+            "safe_to_retry": { "type": "boolean" },
+            "needs": { "type": "string" },
+            "escalate_to": { "type": "string" },
+            "evidence_fields": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "finish" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["final_status", "summary"],
+          "properties": {
+            "final_status": {
+              "type": "string",
+              "enum": ["MIGRATED", "BLOCKED", "CLARIFICATION_REQUESTED"]
+            },
+            "summary": { "type": "string" }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    }
+  ]
+}

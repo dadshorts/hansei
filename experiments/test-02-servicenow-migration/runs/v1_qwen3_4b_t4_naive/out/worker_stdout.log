@@ -1,0 +1,24 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3:4b-instruct-2507-q4_K_M | max_steps=6
+[setup] Installing zstd via apt-get...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 56.6s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3:4b-instruct-2507-q4_K_M...
+[setup] Pulling qwen3:4b-instruct-2507-q4_K_M (16s elapsed)...
+[setup] Model qwen3:4b-instruct-2507-q4_K_M pulled in 22.0s
+[setup] Model qwen3:4b-instruct-2507-q4_K_M capabilities=['tools', 'thinking', 'completion'] (supports_thinking=True)
+[setup] Model qwen3:4b-instruct-2507-q4_K_M preloaded in 86.4s (status=ok, vram=3028 MiB)
+[01/50] CASE_001 (INC0009497) -> tickets=0 blocked=1 clar=0 steps=6 (66580ms)
+[05/50] CASE_005 (INC0012974) -> tickets=2 blocked=0 clar=0 steps=5 (6829ms)
+[10/50] CASE_010 (INC0028440) -> tickets=1 blocked=0 clar=0 steps=6 (8425ms)
+[15/50] CASE_015 (INC0020417) -> tickets=1 blocked=0 clar=0 steps=6 (9875ms)
+[20/50] CASE_020 (INC0022474) -> tickets=1 blocked=0 clar=0 steps=6 (8654ms)
+[25/50] CASE_025 (INC0011934) -> tickets=0 blocked=0 clar=0 steps=6 (7351ms)
+[30/50] CASE_030 (INC0031609) -> tickets=0 blocked=0 clar=0 steps=6 (7238ms)
+[35/50] CASE_035 (INC0016331) -> tickets=0 blocked=0 clar=0 steps=6 (7085ms)
+[40/50] CASE_040 (INC0016647) -> tickets=1 blocked=0 clar=0 steps=6 (9079ms)
+[45/50] CASE_045 (INC0026474) -> tickets=2 blocked=0 clar=0 steps=6 (9751ms)
+[50/50] CASE_050 (INC0002058) -> tickets=1 blocked=0 clar=0 steps=6 (6989ms)
+[done] Wrote 50 migration episodes (steps=293, parse_errors=0, avg_latency_ms=8958.98)
+__HANSEI_JOB_OK__

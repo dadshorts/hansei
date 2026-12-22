@@ -28,6 +28,10 @@ COMPLETION_SENTINEL = "__HANSEI_JOB_OK__"
 GPU_PROBE_PREFIX = "__HANSEI_GPU_JSON__:"
 ALLOWED_GPUS = frozenset({"T4", "L4", "G4", "H100", "A100"})
 DEFAULT_LOCKFILE = Path("colab_session.json")
+DEFAULT_WARM_STATE_PATH = Path(".colab_warm_session.json")
+DEFAULT_WARM_RECEIPT_PATH = Path(".colab_warm_last_stop.json")
+DEFAULT_IDLE_TIMEOUT_SEC = 900
+WATCHDOG_SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "colab_idle_watchdog.py"
 
 _SESSION_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 _ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -209,6 +213,9 @@ class InsufficientVRAMError(ColabBridgeError):
     """Raised when the provisioned GPU fails the VRAM or nvidia-smi gate."""
 
 
+HardwareMismatchError = InsufficientVRAMError
+
+
 def _compact_output_snippet(stdout: str, stderr: str, *, max_chars: int = 500) -> str:
     """Build a compact single-line diagnostic snippet from the tail of stdout/stderr."""
     parts: list[str] = []
@@ -318,6 +325,105 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     finally:
         if tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
+
+
+def _read_warm_state(path: Path) -> dict[str, Any] | None:
+    """Read a warm-session JSON state file if present and valid."""
+    if not path.is_file():
+        return None
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return loaded if isinstance(loaded, dict) else None
+
+
+def is_pid_alive(pid: int | None) -> bool:
+    """Return True if process ``pid`` is currently running (stdlib-only, Windows + POSIX)."""
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+
+        process_query_limited_information = 0x1000
+        still_active = 259
+        handle = ctypes.windll.kernel32.OpenProcess(
+            process_query_limited_information, False, pid
+        )
+        if not handle:
+            return False
+        try:
+            exit_code = ctypes.c_ulong()
+            if ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                return exit_code.value == still_active
+            return False
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+def spawn_idle_watchdog(
+    state_path: Path | str,
+    *,
+    receipt_path: Path | str | None = None,
+    poll_sec: float = 30.0,
+    watchdog_script: Path | None = None,
+    popen_factory: Any = subprocess.Popen,
+) -> int:
+    """Spawn ``scripts/colab_idle_watchdog.py`` detached and return its PID."""
+    script = watchdog_script if watchdog_script is not None else WATCHDOG_SCRIPT_PATH
+    resolved_state = Path(state_path).resolve()
+    resolved_receipt = (
+        Path(receipt_path).resolve()
+        if receipt_path is not None
+        else (resolved_state.parent / DEFAULT_WARM_RECEIPT_PATH.name).resolve()
+    )
+    argv = [
+        sys.executable,
+        str(script),
+        "--state-file",
+        str(resolved_state),
+        "--receipt-file",
+        str(resolved_receipt),
+        "--poll-sec",
+        str(float(poll_sec)),
+    ]
+    popen_kwargs: dict[str, Any] = {
+        "shell": False,
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "close_fds": True,
+    }
+    if os.name == "nt":
+        popen_kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "DETACHED_PROCESS", 0)
+        )
+    else:
+        popen_kwargs["start_new_session"] = True
+    proc = popen_factory(argv, **popen_kwargs)
+    return int(proc.pid)
+
+
+def _line_matches_session(line: str, session_name: str) -> bool:
+    """Return True if a ``colab sessions`` output line refers to ``session_name``."""
+    tokens = [tok.strip("()[]*,:") for tok in line.strip().split() if tok.strip("()[]*,:")]
+    if not tokens:
+        return False
+    if tokens[0] == session_name:
+        return True
+    if len(tokens) >= 2 and tokens[0] in {"*", "-", "•", "●", ">"} and tokens[1] == session_name:
+        return True
+    return False
 
 
 def _validate_session_name(session_name: str) -> str:
@@ -604,6 +710,15 @@ class ColabBridge:
 
     def preflight(self) -> tuple[str, WhoamiInfo, UsageInfo]:
         """Run all fail-closed preflight gates BEFORE ``colab new`` is allowed."""
+        expected_email, identity, usage_before, _reused = self._preflight_with_reuse(
+            reuse_session_name=None
+        )
+        return expected_email, identity, usage_before
+
+    def _preflight_with_reuse(
+        self, *, reuse_session_name: str | None = None
+    ) -> tuple[str, WhoamiInfo, UsageInfo, bool]:
+        """Run fail-closed auth/orphan preflight, optionally allowing reuse of one named session."""
         expected_email = self.resolve_allowed_email()
         identity = self.whoami()
 
@@ -618,17 +733,43 @@ class ColabBridge:
             )
 
         active_sessions = self.list_sessions()
+        if reuse_session_name is None:
+            if active_sessions:
+                raise PreflightError(
+                    f"Orphan Colab session(s) already active before provision: {active_sessions!r}"
+                )
+            usage_before = self.usage()
+            if usage_before.active_assignments != 0:
+                raise PreflightError(
+                    f"Orphan active assignments ({usage_before.active_assignments}) detected before provision."
+                )
+            return expected_email, identity, usage_before, False
+
         if active_sessions:
-            raise PreflightError(
-                f"Orphan Colab session(s) already active before provision: {active_sessions!r}"
-            )
+            matching = [
+                ln for ln in active_sessions if _line_matches_session(ln, reuse_session_name)
+            ]
+            unrelated = [
+                ln for ln in active_sessions if not _line_matches_session(ln, reuse_session_name)
+            ]
+            if unrelated:
+                raise PreflightError(
+                    f"Orphan Colab session(s) unrelated to {reuse_session_name!r} active: {unrelated!r}"
+                )
+            usage_before = self.usage()
+            if usage_before.active_assignments > len(matching):
+                raise PreflightError(
+                    f"Orphan active assignments ({usage_before.active_assignments}) detected "
+                    f"while reusing {reuse_session_name!r}."
+                )
+            return expected_email, identity, usage_before, True
 
         usage_before = self.usage()
         if usage_before.active_assignments != 0:
             raise PreflightError(
                 f"Orphan active assignments ({usage_before.active_assignments}) detected before provision."
             )
-        return expected_email, identity, usage_before
+        return expected_email, identity, usage_before, False
 
     def cleanup_orphans(self, lockfile_or_all: Path | str | None = None) -> dict[str, Any]:
         """Clean up orphaned Colab sessions via a lockfile or ``colab stop --all``.
@@ -704,8 +845,13 @@ class ColabBridge:
         probe_timeout_sec: float = 60.0,
         probe_retries: int = 5,
         probe_retry_delay_sec: float = 4.0,
+        keep_warm: bool = False,
+        reuse_existing: bool = False,
+        idle_timeout_sec: int = DEFAULT_IDLE_TIMEOUT_SEC,
+        warm_state_path: Path | str | None = None,
+        spawn_watchdog: bool = True,
     ) -> Iterator[ColabSession]:
-        """Provision a Colab session behind fail-closed preflight and guaranteed teardown."""
+        """Provision (or reuse) a Colab session behind fail-closed preflight and guaranteed teardown."""
         if gpu not in ALLOWED_GPUS:
             raise PreflightError(
                 f"Unsupported GPU {gpu!r}; allowed values: {sorted(ALLOWED_GPUS)}"
@@ -728,6 +874,8 @@ class ColabBridge:
             raise PreflightError(
                 f"provision_retry_delay_sec must be >= 0, got {provision_retry_delay_sec}"
             )
+        if idle_timeout_sec <= 0:
+            raise PreflightError(f"idle_timeout_sec must be > 0, got {idle_timeout_sec}")
 
         resolved_session = (
             _validate_session_name(session_name)
@@ -737,43 +885,53 @@ class ColabBridge:
         resolved_lockfile = (
             Path(lockfile_path) if lockfile_path is not None else self.default_lockfile_path
         )
+        resolved_warm_state = (
+            Path(warm_state_path) if warm_state_path is not None else DEFAULT_WARM_STATE_PATH
+        )
 
         # (a) & (b) & (c): Fail-closed preflight BEFORE `colab new`
-        expected_email, identity, usage_before = self.preflight()
+        if reuse_existing:
+            expected_email, identity, usage_before, reused_session = self._preflight_with_reuse(
+                reuse_session_name=resolved_session
+            )
+        else:
+            expected_email, identity, usage_before = self.preflight()
+            reused_session = False
 
-        # Provision runtime (bounded retry ONLY on transient HTTP 503 capacity responses)
+        # Provision runtime unless reusing an existing matching warm session
         start_mono = time.monotonic()
         started_at_utc = _utc_now_iso()
-        proc: subprocess.CompletedProcess[str] | None = None
-        for attempt in range(1, provision_retries + 1):
-            start_mono = time.monotonic()
-            started_at_utc = _utc_now_iso()
-            try:
-                proc = self._run_colab(
-                    "new", "-s", resolved_session, "--gpu", gpu, timeout=provision_timeout_sec
-                )
-            except subprocess.TimeoutExpired as exc:
-                # Best-effort stop in case server created the runtime before CLI timed out.
+        if not reused_session:
+            proc: subprocess.CompletedProcess[str] | None = None
+            for attempt in range(1, provision_retries + 1):
+                start_mono = time.monotonic()
+                started_at_utc = _utc_now_iso()
                 try:
-                    self.stop_session(resolved_session, timeout=60.0)
-                except ColabBridgeError:
-                    pass
-                raise ProvisionError(f"colab new timed out for session {resolved_session!r}") from exc
+                    proc = self._run_colab(
+                        "new", "-s", resolved_session, "--gpu", gpu, timeout=provision_timeout_sec
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    # Best-effort stop in case server created the runtime before CLI timed out.
+                    try:
+                        self.stop_session(resolved_session, timeout=60.0)
+                    except ColabBridgeError:
+                        pass
+                    raise ProvisionError(f"colab new timed out for session {resolved_session!r}") from exc
 
-            if proc.returncode == 0:
-                break
-            err_text = (proc.stderr or proc.stdout).strip()
-            is_transient_503 = "503" in err_text or "temporarily unavailable" in err_text.lower()
-            if is_transient_503 and attempt < provision_retries:
-                if provision_retry_delay_sec > 0:
-                    time.sleep(provision_retry_delay_sec)
-                continue
-            raise ProvisionError(
-                f"colab new failed ({proc.returncode}) for {resolved_session!r} "
-                f"after {attempt} attempt(s): {err_text}"
-            )
+                if proc.returncode == 0:
+                    break
+                err_text = (proc.stderr or proc.stdout).strip()
+                is_transient_503 = "503" in err_text or "temporarily unavailable" in err_text.lower()
+                if is_transient_503 and attempt < provision_retries:
+                    if provision_retry_delay_sec > 0:
+                        time.sleep(provision_retry_delay_sec)
+                    continue
+                raise ProvisionError(
+                    f"colab new failed ({proc.returncode}) for {resolved_session!r} "
+                    f"after {attempt} attempt(s): {err_text}"
+                )
 
-        # (d) Crash-recovery lockfile written immediately upon provision
+        # (d) Crash-recovery lockfile written immediately upon provision/reuse
         lock_data: dict[str, Any] = {
             "session_name": resolved_session,
             "gpu": gpu,
@@ -784,13 +942,43 @@ class ColabBridge:
             "duration_sec": None,
             "status": "active",
             "verified_zero_active": False,
+            "reused_session": reused_session,
+            "kept_warm": False,
             "gpu_name": None,
             "gpu_vram_mb": None,
             "usage_before": usage_before.to_dict(),
             "usage_after": None,
             "error": None,
         }
+        if keep_warm:
+            lock_data["idle_timeout_sec"] = int(idle_timeout_sec)
         _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
+
+        existing_warm = _read_warm_state(resolved_warm_state) if keep_warm else None
+        existing_watchdog_pid = (
+            existing_warm.get("watchdog_pid")
+            if isinstance(existing_warm, dict) and existing_warm.get("session_name") == resolved_session
+            else None
+        )
+        existing_started_at = (
+            existing_warm.get("started_at_utc")
+            if isinstance(existing_warm, dict) and existing_warm.get("session_name") == resolved_session
+            else None
+        )
+        warm_state: dict[str, Any] | None = None
+        if keep_warm:
+            warm_state = {
+                "session_name": resolved_session,
+                "gpu": gpu,
+                "gpu_name": None,
+                "gpu_vram_mb": None,
+                "busy": True,
+                "started_at_utc": existing_started_at or started_at_utc,
+                "last_activity_utc": _utc_now_iso(),
+                "idle_timeout_sec": int(idle_timeout_sec),
+                "watchdog_pid": existing_watchdog_pid,
+            }
+            _atomic_write_json(resolved_warm_state, redact_for_artifact(warm_state))
 
         active_session = ColabSession(
             bridge=self,
@@ -802,6 +990,7 @@ class ColabBridge:
         )
 
         primary_error: BaseException | None = None
+        gpu_probe_passed = False
         try:
             # (e) nvidia-smi GPU + VRAM fail-fast gate (bounded retry on cold-start race)
             gpu_info = active_session.probe_gpu(
@@ -810,62 +999,110 @@ class ColabBridge:
                 probe_retries=probe_retries,
                 probe_retry_delay_sec=probe_retry_delay_sec,
             )
+            gpu_probe_passed = True
             lock_data["gpu_name"] = gpu_info.gpu_name
             lock_data["gpu_vram_mb"] = gpu_info.gpu_vram_mb
             _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
+            if warm_state is not None:
+                warm_state["gpu_name"] = gpu_info.gpu_name
+                warm_state["gpu_vram_mb"] = gpu_info.gpu_vram_mb
+                warm_state["last_activity_utc"] = _utc_now_iso()
+                _atomic_write_json(resolved_warm_state, redact_for_artifact(warm_state))
             yield active_session
         except BaseException as exc:
             primary_error = exc
             raise
         finally:
-            stop_error: str | None = None
-            verified_zero_active = False
-            usage_after: UsageInfo | None = None
-            sessions_after: list[str] = []
+            should_keep_warm = bool(keep_warm and gpu_probe_passed)
+            if should_keep_warm:
+                usage_after: UsageInfo | None = None
+                try:
+                    usage_after = self.usage(timeout=30.0)
+                except BaseException:
+                    pass
 
-            try:
-                self.stop_session(resolved_session, timeout=60.0)
-                verified_zero_active, sessions_after, usage_after = self.verify_zero_active(
-                    timeout=30.0
-                )
-            except BaseException as teardown_exc:
-                stop_error = str(teardown_exc)
-                # Best-effort usage capture even if stop/verify threw
-                if usage_after is None:
-                    try:
-                        usage_after = self.usage(timeout=30.0)
-                    except BaseException:
-                        pass
+                duration_sec = round(time.monotonic() - start_mono, 3)
+                if active_session.gpu_info is not None:
+                    lock_data["gpu_name"] = active_session.gpu_info.gpu_name
+                    lock_data["gpu_vram_mb"] = active_session.gpu_info.gpu_vram_mb
+                lock_data["stopped_at_utc"] = None
+                lock_data["duration_sec"] = duration_sec
+                lock_data["verified_zero_active"] = False
+                lock_data["kept_warm"] = True
+                lock_data["idle_timeout_sec"] = int(idle_timeout_sec)
+                lock_data["usage_after"] = usage_after.to_dict() if usage_after else None
+                lock_data["status"] = "kept_warm"
+                if primary_error is not None:
+                    lock_data["error"] = f"{type(primary_error).__name__}: {primary_error}"
 
-            duration_sec = round(time.monotonic() - start_mono, 3)
-            if active_session.gpu_info is not None:
-                lock_data["gpu_name"] = active_session.gpu_info.gpu_name
-                lock_data["gpu_vram_mb"] = active_session.gpu_info.gpu_vram_mb
-            lock_data["stopped_at_utc"] = _utc_now_iso()
-            lock_data["duration_sec"] = duration_sec
-            lock_data["verified_zero_active"] = verified_zero_active
-            lock_data["usage_after"] = usage_after.to_dict() if usage_after else None
+                _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
 
-            if primary_error is not None:
-                lock_data["error"] = f"{type(primary_error).__name__}: {primary_error}"
-                lock_data["status"] = (
-                    "stopped_with_error" if verified_zero_active else "stop_unverified"
-                )
-            elif stop_error is not None or not verified_zero_active:
-                lock_data["error"] = stop_error or (
-                    f"Post-stop verification failed: sessions={sessions_after!r}, "
-                    f"usage_after={usage_after}"
-                )
-                lock_data["status"] = "stop_unverified"
+                if warm_state is not None:
+                    warm_state["busy"] = False
+                    warm_state["last_activity_utc"] = _utc_now_iso()
+                    warm_state["idle_timeout_sec"] = int(idle_timeout_sec)
+                    if active_session.gpu_info is not None:
+                        warm_state["gpu_name"] = active_session.gpu_info.gpu_name
+                        warm_state["gpu_vram_mb"] = active_session.gpu_info.gpu_vram_mb
+                    _atomic_write_json(resolved_warm_state, redact_for_artifact(warm_state))
+
+                    if spawn_watchdog and not is_pid_alive(warm_state.get("watchdog_pid")):
+                        new_pid = spawn_idle_watchdog(resolved_warm_state)
+                        warm_state["watchdog_pid"] = new_pid
+                        _atomic_write_json(resolved_warm_state, redact_for_artifact(warm_state))
             else:
-                lock_data["status"] = "stopped"
+                stop_error: str | None = None
+                verified_zero_active = False
+                usage_after = None
+                sessions_after: list[str] = []
 
-            _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
+                try:
+                    self.stop_session(resolved_session, timeout=60.0)
+                    verified_zero_active, sessions_after, usage_after = self.verify_zero_active(
+                        timeout=30.0
+                    )
+                except BaseException as teardown_exc:
+                    stop_error = str(teardown_exc)
+                    # Best-effort usage capture even if stop/verify threw
+                    if usage_after is None:
+                        try:
+                            usage_after = self.usage(timeout=30.0)
+                        except BaseException:
+                            pass
 
-            if primary_error is None and not verified_zero_active:
-                raise TeardownError(
-                    lock_data["error"] or "Failed to verify zero active Colab runtimes after stop"
-                )
+                if keep_warm:
+                    resolved_warm_state.unlink(missing_ok=True)
+
+                duration_sec = round(time.monotonic() - start_mono, 3)
+                if active_session.gpu_info is not None:
+                    lock_data["gpu_name"] = active_session.gpu_info.gpu_name
+                    lock_data["gpu_vram_mb"] = active_session.gpu_info.gpu_vram_mb
+                lock_data["stopped_at_utc"] = _utc_now_iso()
+                lock_data["duration_sec"] = duration_sec
+                lock_data["verified_zero_active"] = verified_zero_active
+                lock_data["kept_warm"] = False
+                lock_data["usage_after"] = usage_after.to_dict() if usage_after else None
+
+                if primary_error is not None:
+                    lock_data["error"] = f"{type(primary_error).__name__}: {primary_error}"
+                    lock_data["status"] = (
+                        "stopped_with_error" if verified_zero_active else "stop_unverified"
+                    )
+                elif stop_error is not None or not verified_zero_active:
+                    lock_data["error"] = stop_error or (
+                        f"Post-stop verification failed: sessions={sessions_after!r}, "
+                        f"usage_after={usage_after}"
+                    )
+                    lock_data["status"] = "stop_unverified"
+                else:
+                    lock_data["status"] = "stopped"
+
+                _atomic_write_json(resolved_lockfile, redact_for_artifact(lock_data))
+
+                if primary_error is None and not verified_zero_active:
+                    raise TeardownError(
+                        lock_data["error"] or "Failed to verify zero active Colab runtimes after stop"
+                    )
 
 
 class ColabSession:

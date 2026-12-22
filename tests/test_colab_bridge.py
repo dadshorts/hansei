@@ -657,17 +657,52 @@ class TestColabBridgeGuardrails(unittest.TestCase):
         self.assertLess(elapsed, 3.0)
 
     def test_17_exec_startup_heartbeat_succeeds_when_output_arrives_promptly(self) -> None:
-        import sys
+        import os
+        import threading
+        import time as _time
         from src.colab_bridge import _run_with_startup_heartbeat
 
+        class _StreamingFakePopen:
+            def __init__(self, _argv, **_kwargs) -> None:
+                r_out, w_out = os.pipe()
+                r_err, w_err = os.pipe()
+                self.stdout = os.fdopen(r_out, "r", encoding="utf-8", buffering=1)
+                self.stderr = os.fdopen(r_err, "r", encoding="utf-8", buffering=1)
+                self.returncode: int | None = None
+                self._w_out = os.fdopen(w_out, "w", encoding="utf-8", buffering=1)
+                self._w_err = os.fdopen(w_err, "w", encoding="utf-8", buffering=1)
+                threading.Thread(target=self._emit, daemon=True).start()
+
+            def _emit(self) -> None:
+                try:
+                    self._w_out.write("[setup] alive\n")
+                    self._w_out.flush()
+                    # Sleep past startup_timeout (0.3s) to prove heartbeat stays disarmed after first line
+                    _time.sleep(0.55)
+                    self._w_out.write("__HANSEI_JOB_OK__\n")
+                    self._w_out.flush()
+                finally:
+                    self._w_out.close()
+                    self._w_err.close()
+                    self.returncode = 0
+
+            def poll(self) -> int | None:
+                return self.returncode
+
+            def terminate(self) -> None:
+                self.returncode = -15
+
+            def kill(self) -> None:
+                self.returncode = -9
+
+            def wait(self, timeout: float | None = None) -> int:
+                return int(self.returncode or 0)
+
         proc = _run_with_startup_heartbeat(
-            [
-                sys.executable,
-                "-c",
-                "import time; print('[setup] alive', flush=True); time.sleep(2.3); print('__HANSEI_JOB_OK__', flush=True)",
-            ],
-            startup_timeout=2.0,
-            wall_timeout=10.0,
+            ["fake-worker"],
+            startup_timeout=0.3,
+            wall_timeout=5.0,
+            popen_factory=_StreamingFakePopen,
         )
         self.assertEqual(proc.returncode, 0)
         self.assertIn("[setup] alive", proc.stdout)
