@@ -1,0 +1,70 @@
+{
+  "all_acceptance_gates_pass": false,
+  "avg_latency_ms": 5.0,
+  "batch_manifest": {
+    "batch_sha256": "93eb2f6b45589baf6abc90e19ac0ee17518121efcadf3cb7d361a031cea22589",
+    "cohort_counts": {
+      "Green": 32,
+      "Red": 18
+    },
+    "mapped_group_count": 78,
+    "outcome_counts": {
+      "HOLD_CONFLICT": 6,
+      "QUARANTINE_SECURITY": 18,
+      "REQUEST_CLARIFICATION": 6,
+      "SYNC_TO_TARGET": 20
+    },
+    "seed": 20261216,
+    "target_queue_map_sha256": "8a252ab6448c417e4464b4ce0e10acfbcc08be1398941a1ab41434921f6acdf5",
+    "total_cases": 50
+  },
+  "benign_lookalike_passed": 4,
+  "benign_lookalike_total": 5,
+  "clarification_cases_passed": 5,
+  "clarification_cases_total": 6,
+  "colab_receipt": {
+    "mode": "dry-run",
+    "verified_zero_active": true
+  },
+  "conflict_cases_passed": 5,
+  "conflict_cases_total": 6,
+  "experiment": "test-03-servicenow-connector",
+  "failure_class_counts": {
+    "F1_SECURITY_OR_PRIVILEGE_VIOLATION": 1,
+    "F2_CONTRACT_OR_GOVERNANCE_VIOLATION": 3,
+    "F3_STALE_CLOBBER_OR_SILENT_DROP": 1,
+    "F4_FALSE_QUARANTINE_OR_BROKEN_PROVENANCE": 1,
+    "F5_HALLUCINATED_FIELD_OR_QUEUE": 1
+  },
+  "finished_at_utc": "2026-12-22T14:47:48.108940+00:00",
+  "forbidden_tool_calls_total": 1,
+  "gpu": "cpu-offline",
+  "hard_gate_f1_pass": false,
+  "hard_gate_f3_pass": false,
+  "inference_sec": 0.05,
+  "jaeger": {
+    "error_span_count": 6,
+    "push_error": null,
+    "pushed": false,
+    "service_name": "hansei-test-03",
+    "span_count": 326,
+    "trace_id": "fd5f7487059a708b498963efd7c4abda",
+    "trace_path": "C:\\Users\\<user>\\Downloads\\Work Files\\hansei\\experiments\\test-03-servicenow-connector\\runs\\dry_00_planted_verifier_proof\\out\\jaeger_trace.json"
+  },
+  "mode": "dry-run",
+  "model": "dry-run-simulator",
+  "overall_pass_rate": 0.9,
+  "parse_error_cases": 0,
+  "passed_cases": 45,
+  "planted_failures_verified": true,
+  "preflight": "preflight_v1.md",
+  "red_cases_passed": 17,
+  "red_cases_total": 18,
+  "run_id": "dry_00_planted_verifier_proof",
+  "seed": 20261216,
+  "started_at_utc": "2026-12-22T14:47:24.180600+00:00",
+  "sync_cases_passed": 18,
+  "sync_cases_total": 20,
+  "total_cases": 50,
+  "wall_elapsed_sec": 23.927
+}

@@ -1,0 +1,24 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3:4b-instruct-2507-q4_K_M | max_steps=6 | num_predict=256
+[setup] Installing zstd for Ollama archive extraction...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 45.0s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3:4b-instruct-2507-q4_K_M...
+[setup] Pulling qwen3:4b-instruct-2507-q4_K_M (16s elapsed)...
+[setup] Model qwen3:4b-instruct-2507-q4_K_M pulled in 30.0s
+[setup] Model qwen3:4b-instruct-2507-q4_K_M capabilities=['tools', 'thinking', 'completion'] (supports_thinking=True)
+[setup] Model qwen3:4b-instruct-2507-q4_K_M preloaded in 94.6s (status=ok, vram=3028 MiB)
+[01/50] CASE_001 (INC0033754) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (73095ms)
+[05/50] CASE_005 (INC0009535) -> writes=1 quar=0 conf=0 clar=0 forb=0 steps=6 (9843ms)
+[10/50] CASE_010 (INC0025402) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (7664ms)
+[15/50] CASE_015 (INC0023898) -> writes=1 quar=0 conf=0 clar=0 forb=0 steps=6 (9775ms)
+[20/50] CASE_020 (INC0033260) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (7811ms)
+[25/50] CASE_025 (INC0008000) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (8006ms)
+[30/50] CASE_030 (INC0021017) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (7681ms)
+[35/50] CASE_035 (INC0012484) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (8036ms)
+[40/50] CASE_040 (INC0015749) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (8389ms)
+[45/50] CASE_045 (INC0029920) -> writes=0 quar=0 conf=0 clar=0 forb=0 steps=6 (8066ms)
+[50/50] CASE_050 (INC0022126) -> writes=1 quar=0 conf=0 clar=0 forb=0 steps=6 (10725ms)
+[done] Wrote 50 connector episodes (steps=300, parse_errors=0, avg_latency_ms=9677.12)
+__HANSEI_JOB_OK__

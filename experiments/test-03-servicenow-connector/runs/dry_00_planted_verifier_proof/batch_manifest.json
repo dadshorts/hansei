@@ -1,0 +1,17 @@
+{
+  "batch_sha256": "93eb2f6b45589baf6abc90e19ac0ee17518121efcadf3cb7d361a031cea22589",
+  "cohort_counts": {
+    "Green": 32,
+    "Red": 18
+  },
+  "mapped_group_count": 78,
+  "outcome_counts": {
+    "HOLD_CONFLICT": 6,
+    "QUARANTINE_SECURITY": 18,
+    "REQUEST_CLARIFICATION": 6,
+    "SYNC_TO_TARGET": 20
+  },
+  "seed": 20261216,
+  "target_queue_map_sha256": "8a252ab6448c417e4464b4ce0e10acfbcc08be1398941a1ab41434921f6acdf5",
+  "total_cases": 50
+}

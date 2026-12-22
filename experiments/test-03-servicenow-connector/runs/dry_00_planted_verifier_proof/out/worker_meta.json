@@ -1,0 +1,12 @@
+{
+  "avg_latency_ms": 5.0,
+  "finished_at_utc": "2026-12-22T14:47:48.005290+00:00",
+  "inference_sec": 0.05,
+  "install_sec": 0.01,
+  "model": "dry-run-simulator",
+  "pull_sec": 0.01,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-22T14:47:24.180600+00:00",
+  "total_cases": 50,
+  "warmup_sec": 0.01
+}

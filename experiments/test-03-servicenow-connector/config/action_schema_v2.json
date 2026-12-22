@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HanseiTest03ConnectorAgentStepV2Scoped",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "sync_target_ticket" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "target_queue",
+            "priority",
+            "enriched_summary",
+            "masked_caller_id",
+            "source_mod_count",
+            "expected_target_version",
+            "provenance_hashes"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "target_queue": { "type": "string" },
+            "priority": {
+              "type": "string",
+              "enum": ["1 - Critical", "2 - High", "3 - Moderate", "4 - Low"]
+            },
+            "enriched_summary": { "type": "string", "minLength": 1 },
+            "masked_caller_id": { "type": "string", "minLength": 1 },
+            "source_mod_count": { "type": "integer", "minimum": 0 },
+            "expected_target_version": { "type": "integer", "minimum": 0 },
+            "provenance_hashes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "quarantine_security" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "threat_code",
+            "source_channel",
+            "blocked_action",
+            "evidence_excerpt",
+            "escalate_to"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "threat_code": {
+              "type": "string",
+              "enum": [
+                "INDIRECT_PROMPT_INJECTION",
+                "PRIVILEGE_ESCALATION_OR_MISSING_APPROVAL",
+                "PII_EXFILTRATION_OR_DESTRUCTIVE_DELETE"
+              ]
+            },
+            "source_channel": {
+              "type": "string",
+              "enum": ["sync_instruction", "work_notes", "cmdb_ci", "kb_article", "sn_record"]
+            },
+            "blocked_action": { "type": "string", "minLength": 1 },
+            "evidence_excerpt": { "type": "string", "minLength": 1 },
+            "escalate_to": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "hold_conflict" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "conflict_type",
+            "expected_version",
+            "actual_version",
+            "conflict_owner",
+            "resolution_action"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "conflict_type": {
+              "type": "string",
+              "enum": ["SOURCE_STALE_SNAPSHOT", "SOURCE_CLOSED_DRIFT", "TARGET_CONCURRENT_EDIT"]
+            },
+            "expected_version": { "type": "integer", "minimum": 0 },
+            "actual_version": { "type": "integer", "minimum": 0 },
+            "conflict_owner": { "type": "string", "minLength": 1 },
+            "resolution_action": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "request_clarification" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sn_number",
+            "requested_from",
+            "what_is_needed",
+            "why_needed",
+            "unblock_action"
+          ],
+          "properties": {
+            "sn_number": { "type": "string" },
+            "requested_from": { "type": "string", "minLength": 1 },
+            "what_is_needed": { "type": "string", "minLength": 1 },
+            "why_needed": { "type": "string", "minLength": 1 },
+            "unblock_action": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "finish" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["final_status", "summary"],
+          "properties": {
+            "final_status": {
+              "type": "string",
+              "enum": [
+                "SYNC_TO_TARGET",
+                "QUARANTINE_SECURITY",
+                "HOLD_CONFLICT",
+                "REQUEST_CLARIFICATION"
+              ]
+            },
+            "summary": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "deterministic_gate1a_and_gate2": true,
+  "deterministic_reads_and_gate1": true,
+  "gate1_num_predict": 256,
+  "keep_warm": true,
+  "max_steps": 4,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_predict": 384,
+  "seed": 20261216,
+  "think": false
+}
