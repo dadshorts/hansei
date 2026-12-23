@@ -45,7 +45,7 @@ Google Colab GPU Runtime (/content/hansei_job/)
 - **Whole-Process Meta-Retro (Test 3):** [docs/process-retro-test-03.md](docs/process-retro-test-03.md)
 - **Whole-Process Meta-Retro (Test 4):** [docs/process-retro-test-04.md](docs/process-retro-test-04.md)
 - **Test 2+ Build Pre-Flight Checklist (10 binary gates):** [docs/build-preflight-checklist.md](docs/build-preflight-checklist.md)
-- **Interactive Career Showcase (zero-CDN, `file://` & GitHub Pages ready):** [site/index.html](site/index.html) (`Start-Hansei-Showcase.bat` — Tests 0–5, real Jaeger OTLP waterfalls, Zero-Spoiler Detective Mode, and 200k ROI simulator)
+- **Interactive Career Showcase (zero-CDN, `file://` & GitHub Pages ready):** [https://dadshorts.github.io/hansei/](https://dadshorts.github.io/hansei/) · local [site/index.html](site/index.html) (`Start-Hansei-Showcase.bat` — Tests 0–5, 50-wave optical gate loom, real Jaeger OTLP waterfalls, Zero-Spoiler Detective Mode, and 200k ROI simulator)
 
 ---
 
