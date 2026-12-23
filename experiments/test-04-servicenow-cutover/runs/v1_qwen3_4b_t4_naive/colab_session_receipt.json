@@ -1,0 +1,28 @@
+{
+  "allowed_email": "<redacted-email>",
+  "auth_provider": "oauth2",
+  "download_recovery": "worker_meta.json, ollama_serve.log, and ollama_pull.log recovered cleanly from warm session hansei-warm-t4 after transient 503.",
+  "duration_sec": 1093.673,
+  "error": "RemoteExecutionError: colab download failed (1) for /content/hansei_job/out/worker_meta.json -> C:\\Users\\<user>\\Downloads\\Work Files\\hansei\\experiments\\test-04-servicenow-cutover\\runs\\v1_qwen3_4b_t4_naive\\out\\worker_meta.json: [colab] Download failed: 503 Server Error: Service Unavailable for url: https://8080-gpu-t4-s-usw4a0-pp4ny8glgowp-a.us-west4.prod.r.colab.dev/api/contents/content/hansei_job/out/worker_meta.json?authuser=0&colab-runtime-proxy-token=<redacted>&content=1 (stdout='[colab] Download failed: 503 Server Error: Service Unavailable for url: https://8080-gpu-t4-s-usw4a0-pp4ny8glgowp-a.us-west4.prod.r.colab.dev/api/contents/content/hansei_job/out/worker_meta.json?authuser=0&colab-runtime-proxy-token=<redacted>&content=1')",
+  "gpu": "T4",
+  "gpu_name": "Tesla T4",
+  "gpu_vram_mb": 15360,
+  "idle_timeout_sec": 900,
+  "kept_warm": true,
+  "reused_session": false,
+  "session_name": "hansei-warm-t4",
+  "started_at_utc": "2026-12-23T01:29:22.282468+00:00",
+  "status": "kept_warm",
+  "stopped_at_utc": null,
+  "usage_after": {
+    "active_assignments": 1,
+    "balance_cu": 1064.96,
+    "usage_rate_per_hr": 1.32
+  },
+  "usage_before": {
+    "active_assignments": 0,
+    "balance_cu": 1065.29,
+    "usage_rate_per_hr": 0.0
+  },
+  "verified_zero_active": false
+}

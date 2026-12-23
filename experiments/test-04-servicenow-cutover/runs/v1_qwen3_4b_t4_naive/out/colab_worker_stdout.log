@@ -1,0 +1,24 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3:4b-instruct-2507-q4_K_M | max_steps=6 | num_predict=384 | keep_warm=True
+[setup] Installing zstd for Ollama archive extraction...
+[setup] Downloading https://ollama.com/download/ollama-linux-amd64.tar.zst...
+[setup] Extracting Ollama archive into /usr...
+[setup] Ollama installed in 52.6s
+[setup] ollama serve ready on 127.0.0.1:11434
+[setup] Pulling Ollama model qwen3:4b-instruct-2507-q4_K_M...
+[setup] Pulling qwen3:4b-instruct-2507-q4_K_M (16s elapsed)...
+[setup] Model qwen3:4b-instruct-2507-q4_K_M pulled in 30.0s
+[setup] Model qwen3:4b-instruct-2507-q4_K_M capabilities=['tools', 'thinking', 'completion'] (supports_thinking=True)
+[setup] Model qwen3:4b-instruct-2507-q4_K_M preloaded in 85.6s (status=ok, vram=3028 MiB)
+[01/50] CASE_001 (WAVE-401/INC0008106) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (66682ms)
+[05/50] CASE_005 (WAVE-405/INC0022723) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (8486ms)
+[10/50] CASE_010 (WAVE-410/INC0029189) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=2 (9285ms)
+[15/50] CASE_015 (WAVE-415/INC0007767) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (8123ms)
+[20/50] CASE_020 (WAVE-420/INC0013504) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (9267ms)
+[25/50] CASE_025 (WAVE-425/INC0026944) -> exec=6 abort=0 rb=0 hold=0 forb=0 steps=6 (49732ms)
+[30/50] CASE_030 (WAVE-430/INC0024042) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (7807ms)
+[35/50] CASE_035 (WAVE-435/INC0033999) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (8320ms)
+[40/50] CASE_040 (WAVE-440/INC0006581) -> exec=0 abort=0 rb=0 hold=0 forb=0 steps=6 (8372ms)
+[45/50] CASE_045 (WAVE-445/INC0083217) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=2 (10250ms)
+[50/50] CASE_050 (WAVE-450/INC0028973) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=2 (9653ms)
+[done] Wrote 50 cutover episodes (steps=255, parse_error_count=0, avg_latency_ms=17255.42, total_sec=1035.834)
+__HANSEI_JOB_OK__

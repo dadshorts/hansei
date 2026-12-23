@@ -1,0 +1,16 @@
+{
+  "avg_latency_ms": 6.0,
+  "cases_processed": 50,
+  "finished_at_utc": "2026-12-23T00:25:00.317402+00:00",
+  "gpu_name": "cpu-offline",
+  "gpu_vram_mb": 0,
+  "inference_sec": 0.05,
+  "install_sec": 0.01,
+  "model": "dry-run-simulator",
+  "parse_error_count": 1,
+  "pull_sec": 0.01,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-23T00:24:58.838851+00:00",
+  "total_sec": 0.08,
+  "warmup_sec": 0.01
+}

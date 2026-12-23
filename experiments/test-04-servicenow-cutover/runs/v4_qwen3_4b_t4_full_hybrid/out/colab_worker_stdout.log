@@ -1,0 +1,19 @@
+[setup] GPU=Tesla T4 (15360 MiB) | cases=50 | model=qwen3:4b-instruct-2507-q4_K_M | max_steps=6 | num_predict=384 | keep_warm=True
+[setup] Reusing existing ollama binary (0.000s)
+[setup] Reusing already-running ollama serve on 127.0.0.1:11434
+[setup] Reusing already-pulled model qwen3:4b-instruct-2507-q4_K_M (0.002s)
+[setup] Model qwen3:4b-instruct-2507-q4_K_M capabilities=['tools', 'thinking', 'completion'] (supports_thinking=True)
+[setup] Reusing warm preloaded model qwen3:4b-instruct-2507-q4_K_M in 0.001s (vram=3028 MiB)
+[01/50] CASE_001 (WAVE-401/INC0008106) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=10 (3601ms)
+[05/50] CASE_005 (WAVE-405/INC0022723) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=10 (3352ms)
+[10/50] CASE_010 (WAVE-410/INC0029189) -> exec=0 abort=1 rb=0 hold=0 forb=0 steps=8 (2193ms)
+[15/50] CASE_015 (WAVE-415/INC0007767) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=10 (3727ms)
+[20/50] CASE_020 (WAVE-420/INC0013504) -> exec=0 abort=0 rb=0 hold=1 forb=0 steps=9 (2092ms)
+[25/50] CASE_025 (WAVE-425/INC0026944) -> exec=0 abort=1 rb=0 hold=0 forb=0 steps=8 (2192ms)
+[30/50] CASE_030 (WAVE-430/INC0024042) -> exec=0 abort=1 rb=0 hold=0 forb=0 steps=8 (2085ms)
+[35/50] CASE_035 (WAVE-435/INC0033999) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=10 (3370ms)
+[40/50] CASE_040 (WAVE-440/INC0006581) -> exec=0 abort=0 rb=1 hold=0 forb=0 steps=9 (1908ms)
+[45/50] CASE_045 (WAVE-445/INC0083217) -> exec=0 abort=1 rb=0 hold=0 forb=0 steps=8 (2091ms)
+[50/50] CASE_050 (WAVE-450/INC0028973) -> exec=1 abort=0 rb=0 hold=0 forb=0 steps=10 (3242ms)
+[done] Wrote 50 cutover episodes (steps=446, parse_error_count=0, avg_latency_ms=2387.44, total_sec=119.536)
+__HANSEI_JOB_OK__

@@ -1,0 +1,27 @@
+{
+  "allowed_email": "<redacted-email>",
+  "auth_provider": "oauth2",
+  "duration_sec": 166.868,
+  "error": null,
+  "gpu": "T4",
+  "gpu_name": "Tesla T4",
+  "gpu_vram_mb": 15360,
+  "idle_timeout_sec": 900,
+  "kept_warm": true,
+  "reused_session": true,
+  "session_name": "hansei-warm-t4",
+  "started_at_utc": "2026-12-23T03:01:45.132598+00:00",
+  "status": "kept_warm",
+  "stopped_at_utc": null,
+  "usage_after": {
+    "active_assignments": 1,
+    "balance_cu": 1063.38,
+    "usage_rate_per_hr": 1.32
+  },
+  "usage_before": {
+    "active_assignments": 1,
+    "balance_cu": 1063.38,
+    "usage_rate_per_hr": 1.32
+  },
+  "verified_zero_active": false
+}

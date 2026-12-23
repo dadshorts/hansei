@@ -54,11 +54,12 @@ _ASSIGNMENTS_RE = re.compile(r"Active assignments:\s*(\d+)", re.IGNORECASE)
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
 _WIN_USER_PATH_RE = re.compile(r"([A-Za-z]:\\+Users\\+)([^\\/\s\"'`]+)", re.IGNORECASE)
 _LINUX_HOME_PATH_RE = re.compile(r"(/home/)([^/\s\"'`]+)")
+_COLAB_PROXY_TOKEN_RE = re.compile(r"(colab-runtime-proxy-token=)[^&\s'\"]+", re.IGNORECASE)
 _SAFE_PLACEHOLDER_USERS = frozenset({"demo", "<user>", "user", "runner"})
 
 
 def redact_text(text: str) -> str:
-    """Redact personal emails and local OS user paths before writing persisted artifacts."""
+    """Redact personal emails, local OS user paths, and Colab proxy tokens before persisting artifacts."""
     if not text:
         return text
 
@@ -83,6 +84,7 @@ def redact_text(text: str) -> str:
     cleaned = _EMAIL_RE.sub(_replace_email, text)
     cleaned = _WIN_USER_PATH_RE.sub(_replace_win_user, cleaned)
     cleaned = _LINUX_HOME_PATH_RE.sub(_replace_linux_user, cleaned)
+    cleaned = _COLAB_PROXY_TOKEN_RE.sub(r"\1<redacted>", cleaned)
     return cleaned
 
 

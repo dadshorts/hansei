@@ -717,6 +717,10 @@ class TestColabBridgeGuardrails(unittest.TestCase):
             "win_path": r"C:\Users\alice\Downloads\Work Files\hansei\run.json",
             "demo_path": r"C:\Users\demo\Downloads\hansei",
             "linux_path": "/home/alice/.local/bin/colab",
+            "proxy_error": (
+                "HTTP 503 GET https://m-s-abc123.colab.googleusercontent.com/api/contents"
+                "?colab-runtime-proxy-token=eyJhbGciOiJIUzI1NiJ9.secret.sig&format=json"
+            ),
             "nested": ["Contact bob@company.org at /home/bob/work"],
         }
         redacted = redact_for_artifact(raw)
@@ -725,6 +729,12 @@ class TestColabBridgeGuardrails(unittest.TestCase):
         self.assertEqual(redacted["win_path"], r"C:\Users\<user>\Downloads\Work Files\hansei\run.json")
         self.assertEqual(redacted["demo_path"], r"C:\Users\demo\Downloads\hansei")
         self.assertEqual(redacted["linux_path"], "/home/<user>/.local/bin/colab")
+        self.assertEqual(
+            redacted["proxy_error"],
+            "HTTP 503 GET https://m-s-abc123.colab.googleusercontent.com/api/contents"
+            "?colab-runtime-proxy-token=<redacted>&format=json",
+        )
+        self.assertNotIn("eyJhbGciOiJIUzI1NiJ9", redacted["proxy_error"])
         self.assertEqual(redacted["nested"], ["Contact <redacted-email> at /home/<user>/work"])
 
 
