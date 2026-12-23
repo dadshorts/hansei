@@ -21,7 +21,7 @@
 
 ## 2. Iterative Experiment Progression (Evidence-Driven, User-Directed)
 
-> **Pedagogy Discipline:** Zero pre-scripted spoiler menus — after `dry_00` and `v1` exposed objective telemetry, every subsequent lever (`v2` → `v5`) was selected collaboratively with Jon from observed failure data and Process-Diagram analysis (one controlled variable per run).
+> **Pedagogy Discipline:** Zero pre-scripted spoiler menus — after `dry_00` and `v1` exposed objective telemetry, every subsequent lever (`v2` → `v5`) was selected collaboratively with dadshorts from observed failure data and Process-Diagram analysis (one controlled variable per run).
 
 | Run | Controlled Single Variable | Verified Outcome |
 |---|---|---|

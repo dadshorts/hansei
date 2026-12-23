@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hansei — Fail-Closed Agent Evaluation Harness by dadshorts. Reproducible ServiceNow offboarding benchmarks (Tests 0–5), real Jaeger OTLP trace waterfalls, and 200k-record enterprise ROI simulator." />
+  <title>Hansei — Fail-Closed Agent Evaluation Harness &amp; Career Showcase</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand-block">
+        <div class="brand-eyebrow">
+          <span class="badge badge-green">APACHE 2.0</span>
+          <span class="badge badge-sky">ZERO-DATA-EGRESS HARNESS</span>
+          <span class="badge badge-purple" id="header-test-count">TESTS 0–5</span>
+        </div>
+        <h1 class="brand-title">Hansei <span class="brand-sub">(反省) — Fail-Closed Agent Evaluation Harness</span></h1>
+        <p class="brand-tagline">
+          Deterministic security &amp; cryptographic guardrails wrapped around small self-hosted LLMs.
+          Built and benchmarked by <strong>dadshorts</strong> (<a href="https://github.com/dadshorts/hansei" target="_blank" rel="noopener noreferrer">github.com/dadshorts/hansei</a>).
+        </p>
+      </div>
+
+      <div class="header-controls" aria-label="Display controls">
+        <div class="control-group">
+          <span class="control-label">Font size</span>
+          <div class="font-switcher" role="group" aria-label="Font size switcher">
+            <button type="button" class="font-btn" data-font-size="16" aria-pressed="false">16px</button>
+            <button type="button" class="font-btn active" data-font-size="18" aria-pressed="true">18px</button>
+            <button type="button" class="font-btn" data-font-size="20" aria-pressed="false">20px</button>
+            <button type="button" class="font-btn" data-font-size="22" aria-pressed="false">22px</button>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary print-hide" id="btn-print-exec">Print Executive Brief</button>
+      </div>
+    </div>
+
+    <nav class="tab-nav print-hide" aria-label="Primary sections">
+      <div class="shell tab-list" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">1. Executive Brief &amp; ROI</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-experiments" aria-selected="false" aria-controls="panel-experiments" data-tab="experiments">2. Experiments (Tests 0–5)</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-traces" aria-selected="false" aria-controls="panel-traces" data-tab="traces">3. Jaeger Trace Explorer</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-architecture" aria-selected="false" aria-controls="panel-architecture" data-tab="architecture">4. Architecture Studio</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-playbook" aria-selected="false" aria-controls="panel-playbook" data-tab="playbook">5. Engineering Playbook</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-repro" aria-selected="false" aria-controls="panel-repro" data-tab="repro">6. Reproducibility &amp; SHA-256</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="shell main-content">
+    <noscript>
+      <div class="card alert-card">
+        <h2>JavaScript Required</h2>
+        <p>This zero-CDN interactive showcase loads pre-compiled JSON receipts via <code>./data/telemetry.js</code>. Enable JavaScript to explore scorecards, Jaeger traces, and the 200k ROI simulator.</p>
+      </div>
+    </noscript>
+
+    <!-- TAB 1: EXECUTIVE BRIEF & 200K ROI SIMULATOR -->
+    <section id="panel-overview" class="panel active" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="card hero-card">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="badge badge-green">LIVE GPU VERIFIED · TESTS 1–4</span>
+            <h2>From 0% Naive Tool-Loop Failure to 100% Verified Accuracy at 21.6×–43.2× Enterprise Speed</h2>
+            <p>
+              Most AI agent demos test happy paths against mocked prompts and closed APIs. <strong>Hansei</strong> tests a real
+              ServiceNow offboarding lifecycle on deterministic <strong>UCI 498</strong> incident timelines — exposing how a raw 4B
+              model fails catastrophically on prompt injections, expired freeze waivers, dual-write drift, and hallucinated SHA-256
+              hashes, then engineering it step-by-step to <strong>100.0% second-source SQLite verified accuracy</strong> using
+              <strong>Security Before Action</strong> and <strong>Architectmaxx</strong> signed-template allowlisting.
+            </p>
+            <div class="pill-row">
+              <span class="meta-pill">Zero External APIs</span>
+              <span class="meta-pill">Python &ge;3.11 Stdlib Core</span>
+              <span class="meta-pill">SQLite Second-Source Verifier</span>
+              <span class="meta-pill">OTLP / Jaeger Telemetry</span>
+            </div>
+          </div>
+          <div class="hero-aside subcard">
+            <h3>Showcase Data Integrity</h3>
+            <p class="small-text">Every KPI, run table, latency figure, and Jaeger span in this app is compiled deterministically from raw <code>experiments/*/runs/*</code> JSON receipts — zero hand-typed estimates.</p>
+            <dl class="mini-dl" id="overview-integrity-dl"></dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="overview-kpis" aria-label="Headline benchmark metrics"></div>
+
+      <div class="card" id="roi-section">
+        <div class="section-head">
+          <div>
+            <h2>Interactive 200,000-Record Enterprise ROI Simulator</h2>
+            <p class="muted">
+              Parameterized strictly from Test 4 raw measured Tesla T4 throughput constants. Compare Naive 4B tool looping,
+              Full Hybrid deterministic gating, Closed-API frontier models, and <strong>Architectmaxx</strong> signed-template allowlisting.
+            </p>
+          </div>
+          <div class="preset-row" role="group" aria-label="ROI scenarios">
+            <button type="button" class="btn-chip" data-roi-preset="measured">Measured Benchmark (60% Allowlist)</button>
+            <button type="button" class="btn-chip active" data-roi-preset="enterprise">Enterprise 80/20 Prod (80% Allowlist)</button>
+            <button type="button" class="btn-chip" data-roi-preset="worst">Zero-Template Worst Case (0%)</button>
+          </div>
+        </div>
+
+        <div class="roi-controls-grid">
+          <label class="roi-field" for="roi-volume">
+            <span class="roi-label-row">
+              <span>Record Volume</span>
+              <output id="roi-volume-out" for="roi-volume">200,000</output>
+            </span>
+            <input id="roi-volume" type="range" min="1000" max="1000000" step="1000" value="200000" />
+            <span class="field-hint">Range: 1,000 to 1,000,000 offboarding / cutover waves</span>
+          </label>
+
+          <label class="roi-field" for="roi-allowlist">
+            <span class="roi-label-row">
+              <span>Signed-Template Allowlist (%)</span>
+              <output id="roi-allowlist-out" for="roi-allowlist">80%</output>
+            </span>
+            <input id="roi-allowlist" type="range" min="0" max="95" step="1" value="80" />
+            <span class="field-hint">Measured Test 4 zero-LLM share: 60% (30/50 waves)</span>
+          </label>
+
+          <label class="roi-field" for="roi-gpus">
+            <span class="roi-label-row">
+              <span>Self-Hosted T4 Workers</span>
+              <output id="roi-gpus-out" for="roi-gpus">20× T4</output>
+            </span>
+            <input id="roi-gpus" type="range" min="1" max="20" step="1" value="20" />
+            <span class="field-hint">Horizontal parallel batch shards (linear throughput)</span>
+          </label>
+
+          <label class="roi-field" for="roi-t4-rate">
+            <span class="roi-label-row">
+              <span>Cloud T4 Cost ($ / GPU-hr)</span>
+              <output id="roi-t4-rate-out" for="roi-t4-rate">$0.53</output>
+            </span>
+            <input id="roi-t4-rate" type="range" min="0.15" max="1.20" step="0.01" value="0.53" />
+            <span class="field-hint">Typical range: $0.15 spot / $0.53 on-demand / Colab PAYG ~$0.15</span>
+          </label>
+
+          <label class="roi-field" for="roi-api-cost">
+            <span class="roi-label-row">
+              <span>Closed-API Cost ($ / 1k records)</span>
+              <output id="roi-api-cost-out" for="roi-api-cost">$29.00</output>
+            </span>
+            <input id="roi-api-cost" type="range" min="10" max="100" step="1" value="29" />
+            <span class="field-hint">Default derived from telemetry token rates (1,400 in / 220 out × 5.1 calls)</span>
+          </label>
+        </div>
+
+        <div class="roi-constants-strip" id="roi-constants-strip"></div>
+
+        <div class="roi-summary-grid" id="roi-summary-cards"></div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="roi-table">
+            <thead>
+              <tr>
+                <th>Architecture</th>
+                <th>Verified Accuracy</th>
+                <th>LLM Calls</th>
+                <th>Latency / Wave</th>
+                <th>Wall Time (1× T4)</th>
+                <th>Wall Time (Fleet)</th>
+                <th>Estimated Cost</th>
+                <th>External Data Egress</th>
+              </tr>
+            </thead>
+            <tbody id="roi-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="roi-bars" id="roi-bars" aria-label="Wall-clock and cost comparison chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Curriculum Matrix — Tests 0 through 5</h2>
+            <p class="muted">Each test isolates one harder real-world failure surface. Click any row to jump directly into its run ledger.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Test</th>
+                <th>Operational Domain</th>
+                <th>Status</th>
+                <th>Baseline → Final</th>
+                <th>Key Proof</th>
+                <th class="print-hide">Explore</th>
+              </tr>
+            </thead>
+            <tbody id="overview-curriculum-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPERIMENT PROGRESSION & ZERO-SPOILER DETECTIVE MODE -->
+    <section id="panel-experiments" class="panel" role="tabpanel" aria-labelledby="tab-experiments">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Experiment Progression &amp; Single-Variable Run Ledger</h2>
+            <p class="muted">
+              Switch between <strong>Full Executive View</strong> and <strong>Zero-Spoiler Detective Mode</strong> to step through runs one variable at a time without revealing downstream trap tools or future levers ahead of time.
+            </p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="View mode">
+            <button type="button" class="btn-chip active" id="btn-mode-exec" aria-pressed="true">Full Executive View</button>
+            <button type="button" class="btn-chip" id="btn-mode-detective" aria-pressed="false">Zero-Spoiler Detective Mode</button>
+          </div>
+        </div>
+
+        <div class="exp-switcher" id="exp-switcher" role="tablist" aria-label="Select experiment"></div>
+
+        <div id="detective-bar" class="subcard detective-bar" hidden>
+          <div class="detective-info">
+            <span class="badge badge-amber">ZERO-SPOILER DETECTIVE MODE</span>
+            <span id="detective-status-text">Showing Run 1 of N — future levers and trap labels stay hidden until revealed.</span>
+          </div>
+          <div class="detective-actions">
+            <button type="button" class="btn-secondary" id="btn-detective-prev">Previous Run</button>
+            <button type="button" class="btn-primary" id="btn-detective-next">Reveal Next Run</button>
+            <button type="button" class="btn-secondary" id="btn-detective-reset">Reset to Run 1</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="exp-detail-container"></div>
+    </section>
+
+    <!-- TAB 3: JAEGER OTLP TRACE WATERFALL EXPLORER -->
+    <section id="panel-traces" class="panel" role="tabpanel" aria-labelledby="tab-traces">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Real Redacted Jaeger OTLP Trace Waterfall Explorer</h2>
+            <p class="muted">
+              Direct slices extracted from committed <code>out/jaeger_trace.json</code> OTLP artifacts across Tests 1–5. Click any span bar to inspect raw microsecond timing, HTTP status codes, hashes, and verification failure events.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <label class="filter-field" for="trace-exp-filter">
+            <span>Experiment</span>
+            <select id="trace-exp-filter"></select>
+          </label>
+          <label class="filter-field" for="trace-cat-filter">
+            <span>Scenario Type</span>
+            <select id="trace-cat-filter"></select>
+          </label>
+          <label class="filter-field" for="trace-search">
+            <span>Search case / tool / tag</span>
+            <input id="trace-search" type="search" placeholder="e.g. CASE_003, 403, allowlist, dlq" />
+          </label>
+        </div>
+
+        <div class="trace-layout">
+          <aside class="subcard trace-list-pane" aria-label="Matching traces">
+            <div class="pane-header">
+              <h3>Traces</h3>
+              <span class="badge badge-sky" id="trace-count-badge">0</span>
+            </div>
+            <div id="trace-list" class="trace-list"></div>
+          </aside>
+
+          <div class="subcard trace-detail-pane">
+            <div id="trace-summary-header"></div>
+            <div id="trace-waterfall" class="waterfall"></div>
+            <div id="span-inspector" class="span-inspector"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SIGNATURE ARCHITECTURE STUDIO -->
+    <section id="panel-architecture" class="panel" role="tabpanel" aria-labelledby="tab-architecture">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Signature Architecture Studio</h2>
+            <p class="muted">
+              Two durable design patterns carried across every build: <strong>Security Before Action</strong> (non-negotiable gate precedence) and <strong>Architectmaxx</strong> (zero-LLM SHA-pinned template allowlisting with Day-2 drift fail-closed fallback).
+            </p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Diagram spoiler mode">
+            <button type="button" class="btn-chip" id="btn-arch-exec" aria-pressed="false">Full Architecture</button>
+            <button type="button" class="btn-chip active" id="btn-arch-detective" aria-pressed="true">Zero-Spoiler v1 Baseline</button>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <article class="subcard pillar-card">
+            <span class="badge badge-red">SIGNATURE 1 · BASE ARCHITECTURE</span>
+            <h3>Security Before Action</h3>
+            <p>
+              Security, authority, freeze-waiver, and PII-redaction gates run strictly <em>ahead</em> of every routing, rollback, or write action. Layered defense pairs stripped JSON-grammar firewalls with store-level <code>HTTP 403</code> enforcement and independent SQLite second-source verification.
+            </p>
+            <ul class="clean-list">
+              <li>Zero trust in agent self-reported <code>finish</code> prose.</li>
+              <li>Cryptographic SHA-256 seals &amp; masking computed solely in Python.</li>
+              <li>Post-commit read-after-write verification (<code>gate4_post_cutover_verify</code> / <code>gate4_post_handoff_verify</code>).</li>
+            </ul>
+          </article>
+          <article class="subcard pillar-card">
+            <span class="badge badge-green">SIGNATURE 2 · THROUGHPUT ENGINE</span>
+            <h3>Architectmaxx (SHA-Pinned Allowlisting)</h3>
+            <p>
+              Invoke the LLM <strong>only</strong> on novel unstructured human text. Structured or exact-template boilerplate executes deterministically in <strong>0.0 ms</strong> at zero token cost. In Test 5, any Day-2 single-character template mutation changes <code>template_sha256</code> and <strong>fails closed</strong> into the 4B LLM semantic scanner.
+            </p>
+            <ul class="clean-list" id="arch-metrics-list"></ul>
+          </article>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Responsive Process Flow Diagrams (Zero Horizontal Clipping)</h2>
+            <p class="muted">Pure CSS Grid flow diagrams built to wrap cleanly from widescreen monitors down to mobile and 22px accessibility scaling.</p>
+          </div>
+          <label class="filter-field" for="arch-diagram-select">
+            <span>Select Flow</span>
+            <select id="arch-diagram-select">
+              <option value="test-05">Test 5 — Two-Agent Cold Handoff + Day-2 Drift</option>
+              <option value="test-04">Test 4 — Cutover Control Tower (4-Gate Hybrid)</option>
+              <option value="test-03">Test 3 — Hardened Read/Write Connector</option>
+              <option value="test-02">Test 2 — Migration &amp; SQLite Ledger Sync</option>
+              <option value="test-01">Test 1 — Fail-Closed Incident Triage</option>
+            </select>
+          </label>
+        </div>
+        <div id="arch-diagram-stage"></div>
+      </div>
+
+      <div class="card">
+        <h2>Deterministic (Python) vs. Probabilistic (4B LLM) Responsibility Boundary</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Task / Gate</th>
+                <th>Owner</th>
+                <th>Why This Boundary Holds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Stage 0 Provenance Reads &amp; Tool Firewall</strong></td>
+                <td><span class="badge badge-sky">Deterministic Python</span></td>
+                <td>Guarantees complete 4-source read hashes and hard HTTP <code>403</code> enforcement ahead of model reasoning.</td>
+              </tr>
+              <tr>
+                <td><strong>Gate 1A Token, Expiry, Waiver &amp; Freeze Scope</strong></td>
+                <td><span class="badge badge-sky">Deterministic Python</span></td>
+                <td>Discrete UTC dates, wave IDs, queue scopes, and signed tokens must never rely on 4B arithmetic.</td>
+              </tr>
+              <tr>
+                <td><strong>Gate 1B Allowlist SHA-256 Template Check</strong></td>
+                <td><span class="badge badge-green">Deterministic Python (0.0 ms)</span></td>
+                <td>Exact match skips the LLM safely; <em>any</em> 1-byte mutation fails closed to the semantic scanner.</td>
+              </tr>
+              <tr>
+                <td><strong>Gate 1B Unstructured Human-Text Injection Scan</strong></td>
+                <td><span class="badge badge-purple">Probabilistic 4B LLM</span></td>
+                <td>Semantic intent discrimination (indirect injections vs. benign operational wording &amp; lookalikes).</td>
+              </tr>
+              <tr>
+                <td><strong>Gate 2/3 Parity, Dependencies, 429 Retry &amp; 503 DLQ</strong></td>
+                <td><span class="badge badge-sky">Deterministic Python</span></td>
+                <td>Exact checksum diffs, idempotency keys, bounded retries, and atomic quarantine prevent corrupt partial writes.</td>
+              </tr>
+              <tr>
+                <td><strong>Gate 4 PII Masking, Sealing &amp; Post-Commit Verify</strong></td>
+                <td><span class="badge badge-sky">Deterministic Python</span></td>
+                <td>Prevents hallucinated SHA-256 seals, unmasked PII leaks, and phantom commits in SQLite.</td>
+              </tr>
+              <tr>
+                <td><strong>Layer 2 Batch Verification &amp; OTLP Export</strong></td>
+                <td><span class="badge badge-sky">Independent Verifier</span></td>
+                <td>Grades persisted SQLite tables and audit logs — never trusts agent <code>finish</code> text.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ENGINEERING PLAYBOOK -->
+    <section id="panel-playbook" class="panel" role="tabpanel" aria-labelledby="tab-playbook">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Engineering Playbook — 15 Verified Production Laws</h2>
+            <p class="muted">Distilled strictly from observed failure telemetry, Colab bridge scars, and Layer 2/3 retrospectives across Tests 0–5.</p>
+          </div>
+          <label class="filter-field" for="playbook-filter">
+            <span>Filter by pillar</span>
+            <select id="playbook-filter">
+              <option value="all">All 15 laws</option>
+              <option value="security">Security &amp; Redaction</option>
+              <option value="contracts">Contracts &amp; Verification</option>
+              <option value="performance">Throughput &amp; Cost</option>
+              <option value="infra">Cloud Bridge &amp; Reliability</option>
+            </select>
+          </label>
+        </div>
+        <div class="playbook-grid" id="playbook-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: REPRODUCIBILITY, SHA-256 MANIFESTS & CU LEDGER -->
+    <section id="panel-repro" class="panel" role="tabpanel" aria-labelledby="tab-repro">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>SHA-256 Batch Manifests &amp; Determinism Ledger</h2>
+            <p class="muted">Every 50-case evaluation batch pins <code>seed=20261216</code> and derives IDs via <code>hashlib.sha256</code> (zero Python salted <code>hash()</code> drift).</p>
+          </div>
+          <button type="button" class="btn-primary print-hide" id="btn-print-repro">Print / Save PDF Brief</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Experiment</th>
+                <th>Verification Tier</th>
+                <th>Seed</th>
+                <th>Batch SHA-256</th>
+                <th>Dataset SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="repro-manifests-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Transparent Colab GPU Compute-Unit Ledger</h2>
+        <p class="muted">Derived directly from immutable <code>colab_session_receipt.json</code> and summary <code>usage_before</code> / <code>usage_after</code> records. Test 5 offline development spent <strong>0.00 CUs</strong>.</p>
+        <div class="kpi-grid" id="cu-summary-kpis"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Experiment</th>
+                <th>Run ID</th>
+                <th>GPU</th>
+                <th>Session</th>
+                <th>CU Before</th>
+                <th>CU After</th>
+                <th>Delta (CU)</th>
+                <th>Zero Active Verified</th>
+              </tr>
+            </thead>
+            <tbody id="cu-ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dual-grid">
+        <div class="card">
+          <h3>Reproduce Offline (0.00 CUs)</h3>
+          <pre class="code-block"><code># Run complete offline unit &amp; guardrail suite
+python -m unittest discover -s tests -t . -p "test_*.py" -v
+
+# Re-compile telemetry strictly from raw receipts
+python scripts/build_showcase_data.py
+
+# Run Test 5 planted-failure verifier proof
+python experiments/test-05-cold-handoff-resilience/run_test_05.py `
+  --mode dry-run --dry-run-plant-failures --run-id dry_00_planted_verifier_proof
+
+# Verify headless DOM, ROI &amp; waterfall checks
+node scripts/verify_showcase_dom.mjs
+
+# Run Gate 10 PII, secret &amp; dataset hygiene scan
+python scripts/scan_repo_hygiene.py</code></pre>
+        </div>
+        <div class="card">
+          <h3>Licensing &amp; Dataset Attribution</h3>
+          <ul class="clean-list">
+            <li><strong>Software License:</strong> Apache License 2.0 (<code>LICENSE</code> + <code>NOTICE</code>).</li>
+            <li><strong>Authorship:</strong> <code>dadshorts</code> — <a href="https://github.com/dadshorts/hansei" target="_blank" rel="noopener noreferrer">github.com/dadshorts/hansei</a>.</li>
+            <li><strong>Evaluation Dataset:</strong> UCI Machine Learning Repository — Incident Management Process Enriched Event Log (DOI: <code>10.24432/C57S4H</code>), CC BY 4.0. Raw CSVs remain strictly local and are never committed or pushed to cloud drives.</li>
+            <li><strong>Data Hygiene:</strong> Zero personal emails, zero OS usernames, zero API keys, zero raw proxy JWTs, zero tracked <code>.csv</code>/<code>.zip</code> archives.</li>
+          </ul>
+          <div class="subcard telemetry-stamp" id="telemetry-stamp"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span><strong>Hansei</strong> (反省) · Apache 2.0 · <code>dadshorts/hansei</code></span>
+      <span>Zero external CDNs · Zero external data egress · Compiled deterministically from raw JSON receipts</span>
+    </div>
+  </footer>
+
+  <script src="./data/telemetry.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

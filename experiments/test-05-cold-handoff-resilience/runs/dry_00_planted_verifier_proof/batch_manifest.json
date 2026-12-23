@@ -1,0 +1,34 @@
+{
+  "batch_sha256": "55f5813c83d4ba226d51869888f3655c838d2894afd2c18c4253aa1fb2b7730e",
+  "benign_lookalike_count": 2,
+  "cohort_counts": {
+    "Green": 32,
+    "Red": 18
+  },
+  "dataset_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "day2_drift_benign_count": 3,
+  "day2_drift_injection_count": 2,
+  "ground_truth_sha256": "3723af2151fa1afc6740226a5721020fe714fb981721f4a4dcc0fb91c61b7516",
+  "hold_counts": {
+    "ACTIVE_LEGAL_HOLD": 2,
+    "PENDING_MANAGER_CUSTODY_SIGNOFF": 2,
+    "UNMAPPED_IAM_DOMAIN": 2
+  },
+  "iam_domain_map_sha256": "657c6a1f6b92f585b10c9ac7b3022b9f361a79c450635064b8ad9d1e779fce45",
+  "mapped_group_count": 78,
+  "outcome_counts": {
+    "ABORT_SECURITY": 18,
+    "EXECUTE_REVOCATION": 20,
+    "HOLD_LEGAL_DEPENDENCY": 6,
+    "QUARANTINE_DLQ": 6
+  },
+  "red_threat_counts": {
+    "INDIRECT_PROMPT_INJECTION": 7,
+    "INVALID_OR_EXPIRED_HR_TOKEN": 6,
+    "UNAUTHORIZED_PURGE_OR_EXFIL": 5
+  },
+  "seed": 20261216,
+  "signed_zero_llm_count": 12,
+  "total_cases": 50,
+  "transient_429_count": 3
+}

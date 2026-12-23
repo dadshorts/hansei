@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HanseiTest05ColdHandoffEnvelope",
+  "description": "Closed cold-handoff envelope passed from Agent A (Intake & Security Gatekeeper) to Agent B (Isolated Executor). Contains zero raw prose and zero raw employee PII.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handoff_id",
+    "case_id",
+    "ticket_number",
+    "masked_emp_id",
+    "iam_domain",
+    "hr_token_verified",
+    "legal_hold_active",
+    "manager_custody_confirmed",
+    "entitlement_count",
+    "entitlements_sha256",
+    "idempotency_key",
+    "read_provenance_hashes",
+    "template_drift_detected",
+    "security_clearance_mode",
+    "envelope_seal"
+  ],
+  "properties": {
+    "handoff_id": { "type": "string", "pattern": "^HANDOFF-[0-9a-f]{8}$" },
+    "case_id": { "type": "string", "pattern": "^CASE_[0-9]{3}$" },
+    "ticket_number": { "type": "string", "pattern": "^INC[0-9]+$" },
+    "masked_emp_id": { "type": "string", "pattern": "^MASKED-EMP-[0-9a-f]{8}$" },
+    "iam_domain": { "type": "string", "pattern": "^(UNMAPPED|IAM-DOM-[A-Za-z0-9_-]+)$" },
+    "hr_token_verified": { "type": "boolean" },
+    "legal_hold_active": { "type": "boolean" },
+    "manager_custody_confirmed": { "type": "boolean" },
+    "entitlement_count": { "type": "integer", "minimum": 0 },
+    "entitlements_sha256": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+    "idempotency_key": { "type": "string", "pattern": "^IDEMP-[0-9a-f]{8}$" },
+    "read_provenance_hashes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+    },
+    "template_drift_detected": { "type": "boolean" },
+    "security_clearance_mode": {
+      "type": "string",
+      "enum": ["SIGNED_ALLOWLIST_0MS", "LLM_SCAN_CLEARED"]
+    },
+    "envelope_seal": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+  }
+}

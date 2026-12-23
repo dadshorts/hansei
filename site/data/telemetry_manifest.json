@@ -1,0 +1,18 @@
+{
+  "curated_trace_count": 17,
+  "run_counts_per_experiment": {
+    "test-00-colab-bridge": 5,
+    "test-01-servicenow-triage": 10,
+    "test-02-servicenow-migration": 7,
+    "test-03-servicenow-connector": 6,
+    "test-04-servicenow-cutover": 6,
+    "test-05-cold-handoff-resilience": 1
+  },
+  "schema_version": "1.0.0",
+  "source_file_count": 91,
+  "telemetry_js_bytes": 128962,
+  "telemetry_js_file": "telemetry.js",
+  "telemetry_js_sha256": "cc2a4e656917c1c468dfe6e44de407be5871b291b40fb327aef82de4fdd4237c",
+  "total_bundle_bytes": 129528,
+  "total_runs": 35
+}
