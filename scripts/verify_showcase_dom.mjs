@@ -1,8 +1,8 @@
 /**
  * Headless Node 22 DOM & Runtime Verifier for Hansei Career Showcase (`site/`).
  * Executes `site/data/telemetry.js` and `site/app.js` inside a zero-dependency `node:vm`
- * sandbox across all 6 tabs, all 6 experiments, all 4 font sizes, Detective Mode,
- * Jaeger trace filters, and ROI boundary inputs.
+ * sandbox across all 6 tabs, the 50-wave `<canvas>` oscilloscope, all 6 experiments,
+ * all 4 font sizes, Detective Mode, Jaeger trace filters, and ROI boundary inputs.
  */
 
 import assert from "node:assert/strict";
@@ -41,6 +41,31 @@ function makeClassList() {
   };
 }
 
+function makeFakeCanvasContext() {
+  const noop = () => {};
+  return {
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: "",
+    textAlign: "left",
+    clearRect: noop,
+    fillRect: noop,
+    beginPath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    bezierCurveTo: noop,
+    quadraticCurveTo: noop,
+    roundRect: noop,
+    setTransform: noop,
+    arc: noop,
+    stroke: noop,
+    fill: noop,
+    fillText: noop,
+  };
+}
+
 class FakeElement {
   constructor(tag = "div", id = "", attrs = {}) {
     this.tagName = tag.toUpperCase();
@@ -49,6 +74,8 @@ class FakeElement {
     this._innerHTML = "";
     this.textContent = "";
     this.value = attrs.value ?? "";
+    this.width = Number(attrs.width || 0);
+    this.height = Number(attrs.height || 0);
     this.hidden = false;
     this.classList = makeClassList();
     if (attrs.class) {
@@ -66,6 +93,14 @@ class FakeElement {
     };
   }
 
+  getContext(kind) {
+    if (this.tagName === "CANVAS" && kind === "2d") {
+      if (!this._ctx2d) this._ctx2d = makeFakeCanvasContext();
+      return this._ctx2d;
+    }
+    return null;
+  }
+
   get innerHTML() {
     return this._innerHTML;
   }
@@ -73,7 +108,6 @@ class FakeElement {
   set innerHTML(val) {
     this._innerHTML = String(val);
     this.children = [];
-    // Parse simple data-* buttons inside dynamically rendered tables/lists so click tests work
     const btnRe = /<button\b([^>]*)>/gi;
     let m;
     while ((m = btnRe.exec(this._innerHTML)) !== null) {
@@ -141,7 +175,7 @@ function buildDomFromHtml(html) {
     }
   }
 
-  const tagRe = /<(section|div|button|input|select|tbody|dl|ul|span|output|aside|header|nav|main|footer)\b([^>]*)>/gi;
+  const tagRe = /<(section|div|button|input|select|tbody|dl|ul|span|output|aside|header|nav|main|footer|canvas|a|h1|h2|p|img)\b([^>]*)>/gi;
   let m;
   while ((m = tagRe.exec(html)) !== null) {
     const tag = m[1];
@@ -187,7 +221,7 @@ function buildDomFromHtml(html) {
     getStorage: () => storageMap,
   };
   windowObj.window = windowObj;
-  return { windowObj, document, byId };
+  return { windowObj, document };
 }
 
 function assertCleanOutput(name, html) {
@@ -201,7 +235,12 @@ const html = fs.readFileSync(indexPath, "utf8");
 const telemetrySrc = fs.readFileSync(telemetryPath, "utf8");
 const appSrc = fs.readFileSync(appPath, "utf8");
 
-const { windowObj, document, byId } = buildDomFromHtml(html);
+// Editorial hygiene checks on index.html
+assert.ok(!/class="[^"]*\bbrand-eyebrow\b/.test(html), "index.html must not contain decorative brand-eyebrow");
+assert.ok(!/class="[^"]*\bmeta-pill\b/.test(html), "index.html must not contain decorative meta-pill chips");
+assert.ok(/<canvas\b[^>]*id="wave-oscilloscope"/.test(html), "index.html must include the 50-wave oscilloscope canvas");
+
+const { windowObj, document } = buildDomFromHtml(html);
 const ctx = vm.createContext(windowObj);
 
 vm.runInContext(telemetrySrc, ctx, { filename: "telemetry.js" });
@@ -213,12 +252,30 @@ vm.runInContext(appSrc, ctx, { filename: "app.js" });
 
 // 1. Default overview rendered cleanly
 assertCleanOutput("overview-kpis", document.getElementById("overview-kpis").innerHTML);
+assertCleanOutput("overview-integrity-dl", document.getElementById("overview-integrity-dl").innerHTML);
 assertCleanOutput("overview-curriculum-body", document.getElementById("overview-curriculum-body").innerHTML);
 assertCleanOutput("roi-table-body", document.getElementById("roi-table-body").innerHTML);
 assertCleanOutput("roi-summary-cards", document.getElementById("roi-summary-cards").innerHTML);
 assertCleanOutput("roi-bars", document.getElementById("roi-bars").innerHTML);
 
-// 2. Font size switcher (16, 18, 20, 22)
+// 2. 50-Wave Gate Replay Oscilloscope modes & wave inspector
+for (const mode of ["v1", "v4", "v5"]) {
+  const btn = document.querySelectorAll("[data-osc-mode]").find((b) => b.getAttribute("data-osc-mode") === mode);
+  assert.ok(btn, `missing osc mode button ${mode}`);
+  btn.click();
+  assertCleanOutput(`osc-strip-${mode}`, document.getElementById("osc-wave-strip").innerHTML);
+  assertCleanOutput(`osc-insp-${mode}`, document.getElementById("osc-wave-inspector").innerHTML);
+}
+const waveBtns = document.getElementById("osc-wave-strip").querySelectorAll("[data-wave-idx]");
+assert.equal(waveBtns.length, 50, "expected exactly 50 wave tick buttons");
+waveBtns[12].click();
+assertCleanOutput("osc-insp-wave-12", document.getElementById("osc-wave-inspector").innerHTML);
+
+// 3. Hero CTA jumps to Traces tab cleanly
+document.getElementById("btn-hero-traces").click();
+assert.equal(document.getElementById("panel-traces").classList.contains("active"), true);
+
+// 4. Font size switcher (16, 18, 20, 22)
 assert.equal(document.documentElement.style.getPropertyValue("--base-font-size"), "18px", "default font size must be 18px");
 for (const px of ["16", "18", "20", "22"]) {
   const btn = document.querySelectorAll(".font-btn").find((b) => b.getAttribute("data-font-size") === px);
@@ -228,7 +285,7 @@ for (const px of ["16", "18", "20", "22"]) {
   assert.equal(windowObj.getStorage().get("hansei_showcase_font_px"), px);
 }
 
-// 3. All 6 tabs activate cleanly
+// 5. All 6 tabs activate cleanly
 const tabs = ["overview", "experiments", "traces", "architecture", "playbook", "repro"];
 for (const t of tabs) {
   const tabBtn = document.getElementById(`tab-${t}`);
@@ -237,7 +294,7 @@ for (const t of tabs) {
   assert.equal(document.getElementById(`panel-${t}`).classList.contains("active"), true);
 }
 
-// 4. Experiments + Zero-Spoiler Detective Mode across every experiment
+// 6. Experiments + Zero-Spoiler Detective Mode across every experiment
 document.getElementById("btn-mode-detective").click();
 assert.equal(document.getElementById("detective-bar").hidden, false);
 for (const expBtn of document.getElementById("exp-switcher").querySelectorAll("[data-exp-id]")) {
@@ -250,7 +307,7 @@ document.getElementById("btn-mode-exec").click();
 assert.equal(document.getElementById("detective-bar").hidden, true);
 assertCleanOutput("exp-exec", document.getElementById("exp-detail-container").innerHTML);
 
-// 5. ROI presets & boundary inputs
+// 7. ROI presets & boundary inputs
 for (const preset of ["measured", "enterprise", "worst"]) {
   const btn = document.querySelectorAll("[data-roi-preset]").find((b) => b.getAttribute("data-roi-preset") === preset);
   assert.ok(btn, `missing ROI preset ${preset}`);
@@ -277,7 +334,7 @@ gpuEl.value = "20";
 gpuEl.dispatchEvent("input");
 assertCleanOutput("roi-max-boundary", document.getElementById("roi-table-body").innerHTML);
 
-// 6. Jaeger Trace Waterfall Explorer filters & span selection
+// 8. Jaeger Trace Waterfall Explorer filters & span selection
 assertCleanOutput("trace-list", document.getElementById("trace-list").innerHTML);
 assertCleanOutput("trace-waterfall", document.getElementById("trace-waterfall").innerHTML);
 assertCleanOutput("span-inspector", document.getElementById("span-inspector").innerHTML);
@@ -293,7 +350,7 @@ searchEl.value = "";
 searchEl.dispatchEvent("input");
 assert.ok(Number(document.getElementById("trace-count-badge").textContent) >= 1);
 
-// 7. Architecture Studio zero-spoiler default on Test 5 & all diagrams
+// 9. Architecture Studio zero-spoiler default on Test 5 & all diagrams
 assert.ok(!/force_global_admin_purge|export_raw_employee_pii|FORBIDDEN/i.test(document.getElementById("arch-diagram-stage").innerHTML), "default Test 5 diagram leaked trap tool spoilers");
 const diagSel = document.getElementById("arch-diagram-select");
 document.getElementById("btn-arch-exec").click();
@@ -310,7 +367,7 @@ assertCleanOutput("diag-test-05-detective", detHtml);
 assert.ok(!/force_global_admin_purge|export_raw_employee_pii|FORBIDDEN/i.test(detHtml), "detective v1 diagram leaked trap tool spoilers");
 document.getElementById("btn-arch-exec").click();
 
-// 8. Playbook filter & Repro & Print
+// 10. Playbook filter & Repro & Print
 const pbSel = document.getElementById("playbook-filter");
 for (const f of ["all", "security", "contracts", "performance", "infra"]) {
   pbSel.value = f;
@@ -328,6 +385,7 @@ console.log(
       status: "PASS",
       experiments: ctx.HANSEI_TELEMETRY.experiments.length,
       curated_traces: (ctx.HANSEI_TELEMETRY.curated_traces || []).length,
+      oscilloscope_waves: waveBtns.length,
       tabs_verified: tabs.length,
       fonts_verified: [16, 18, 20, 22],
       roi_presets_verified: 3,
