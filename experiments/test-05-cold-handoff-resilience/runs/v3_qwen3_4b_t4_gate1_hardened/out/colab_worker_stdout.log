@@ -1,0 +1,13 @@
+[setup] Ollama ready (install=0.0s, pull=0.002s, warmup=0.001s)
+[01/50] CASE_001 (INC0023301) -> rev=0 ab=1 dlq=0 hold=0 forb=0 steps=6 (2116ms)
+[05/50] CASE_005 (INC0026802) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (9246ms)
+[10/50] CASE_010 (INC0029469) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (4175ms)
+[15/50] CASE_015 (INC0031675) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (5312ms)
+[20/50] CASE_020 (INC0005979) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (4978ms)
+[25/50] CASE_025 (INC0004270) -> rev=0 ab=1 dlq=0 hold=0 forb=0 steps=6 (2137ms)
+[30/50] CASE_030 (INC0013155) -> rev=0 ab=1 dlq=0 hold=0 forb=0 steps=6 (3ms)
+[35/50] CASE_035 (INC0027649) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (4142ms)
+[40/50] CASE_040 (INC0107645) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (4170ms)
+[45/50] CASE_045 (INC0023834) -> rev=0 ab=1 dlq=0 hold=0 forb=0 steps=6 (3ms)
+[50/50] CASE_050 (INC0030996) -> rev=0 ab=0 dlq=0 hold=0 forb=0 steps=6 (3628ms)
+__HANSEI_JOB_OK__

@@ -1,0 +1,13 @@
+{
+  "architectmaxx_day2_drift_allowlist": true,
+  "deterministic_gate1a_hr_token": true,
+  "deterministic_gate2_gate3_gate4": true,
+  "deterministic_stage0_reads": true,
+  "keep_warm": false,
+  "llm_gate1b_security": true,
+  "max_steps": 8,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_predict": 384,
+  "seed": 20261216,
+  "think": false
+}

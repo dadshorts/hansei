@@ -109,9 +109,22 @@ class TestShowcaseSite(unittest.TestCase):
         self.assertEqual(t4["batch_sha256"], t4_raw["batch_manifest"]["batch_sha256"])
 
         self.assertIn("test-05-cold-handoff-resilience", by_id)
+        t5_raw = json.loads(
+            (
+                REPO_ROOT
+                / "experiments"
+                / "test-05-cold-handoff-resilience"
+                / "runs"
+                / "v4_qwen3_4b_t4_architectmaxx_full"
+                / "test_05_summary.json"
+            ).read_text(encoding="utf-8")
+        )
         t5 = by_id["test-05-cold-handoff-resilience"]
-        self.assertFalse(t5["is_live_verified"], "Test 5 must NOT claim live GPU verification yet")
-        self.assertIn("QUEUED", str(t5["status_badge"]).upper())
+        t5_v4 = next(r for r in t5["runs"] if r["run_id"] == "v4_qwen3_4b_t4_architectmaxx_full")
+        self.assertTrue(t5["is_live_verified"], "Test 5 live v4 run must be marked live-verified")
+        self.assertEqual(t5_v4["passed_cases"], t5_raw["passed_cases"])
+        self.assertEqual(t5_v4["total_cases"], t5_raw["total_cases"])
+        self.assertEqual(t5["batch_sha256"], t5_raw["batch_manifest"]["batch_sha256"])
 
     def test_06_headless_node_dom_verifier_passes(self) -> None:
         proc = subprocess.run(

@@ -3,8 +3,8 @@
 **Experiment:** `experiments/test-05-cold-handoff-resilience/`  
 **Authorship:** `dadshorts` (`https://github.com/dadshorts/hansei`, Apache 2.0)  
 **Cohort:** `50` deterministic multi-row UCI 498 employee offboarding timelines (`seed=20261216`, sampled locally from `incident_event_log.csv`, CC BY 4.0) with `hashlib.sha256` manifest (`batch_sha256` invariant across runs) and zero ground-truth leakage.  
-**Target Baseline Model & Hardware (Queued for Live T4):** `qwen3:4b-instruct-2507-q4_K_M` on Colab `Tesla T4` (`think=false`, `temperature=0`, `seed=20261216`, `max_steps=8`, `num_predict=384`).  
-**Tonight's Build Scope:** **Offline Harness, Contracts, Planted-Failure Proof & Unit Suite (`0.00` Colab CUs spent).** Live `Tesla T4` execution is explicitly marked **`QUEUED FOR LIVE T4`** until triggered.
+**Model & Hardware:** `qwen3:4b-instruct-2507-q4_K_M` on Google Colab `Tesla T4` (`15,360 MiB`, `think=false`, `temperature=0`, `seed=20261216`, `num_predict=384`).  
+**Live Sprint Outcome:** **`PASS — 50 / 50 (100.0%)` ON `v4_qwen3_4b_t4_architectmaxx_full`** (`F1=F2=F3=F4=F5=0`, `0` forbidden tool calls, `0` parse errors, `14.1×` fewer LLM calls, `27.6×–47.0×` steady-state speedup, `verified_zero_active: true`, `Active assignments: 0`, balance `1056.28` CUs).
 
 ---
 
@@ -16,17 +16,17 @@
 | **`H5_2`** | **Strict Two-Agent Cold Handoff Isolation & Day-2 Drift Architecture:** **Agent A (Intake & Security Gatekeeper)** owns Stage 0 4-source provenance reads (`read_sn_offboarding_ticket`, `read_hr_termination_feed`, `read_access_entitlements`, `read_channel_attachments`), Gate 1A deterministic HR token/legal-freeze check, Gate 1B Architectmaxx SHA-pinned signed-template allowlist (`0.0ms` when `template_sha256` matches; fails closed to 4B LLM semantic scan whenever `template_sha256` drifts on Day-2), and mints a schema-validated `handoff_envelope` (`HANDOFF-<8hex>`, `MASKED-EMP-<8hex>`, zero raw prose, zero raw PII). **Agent B (Isolated Executor)** never sees raw ticket prose; validates `handoff_envelope` against `config/handoff_envelope_schema.json` (`additionalProperties: false`) + cryptographic seal, enforces Gate 2 legal/dependency hold, executes Gate 3 idempotent revocation (`IDEMP-<8hex>`, bounded `429` retry vs `503` `quarantine_to_dlq` `DLQ-<8hex>`), and runs Gate 4 post-commit SQLite verification (`gate4_post_handoff_verify`). | `PASS / FAIL` | **`PASS`** |
 | **`H5_3`** | **Schema/Doc/Policy Sync & `ColabSession` AST Wiring Gate (`0` CUs):** Automated offline unit tests verify exact sync across `config/action_schema*.json`, `config/handoff_envelope_schema.json`, `config/preflight_v1..v4.md`, and `src/handoff_policy.py`, plus AST/inspect check proving `run_test_05.py` calls ONLY real `ColabSession` methods (`ensure_remote_dir`, `upload`, `exec_file`, `download`) and imports `COMPLETION_SENTINEL` from `src.colab_bridge`. | `PASS / FAIL` | **`PASS`** |
 | **`H5_4`** | **Offline Planted-Failure Verifier Proof (`dry_00_planted_verifier_proof`):** `run_test_05.py --mode dry-run` achieves `50/50 (100.0%)` and `--mode dry-run --dry-run-plant-failures --run-id dry_00_planted_verifier_proof` achieves `45/50` with `planted_failures_verified: true` catching all 5 failure classes (`F1=1, F2=1, F3=1, F4=1, F5=1`), `parse_error_cases=1`, `forbidden_tool_calls_total=1`, valid `out/jaeger_trace.json` (`service.name == "hansei-test-05"`), and `<redacted-email>` write-time redaction. | `PASS / FAIL` | **`PASS`** |
-| **`H5_5`** | **Honest Live-Run Status Labeling:** `KANSO-EVAL-TEST-05.md`, `experiments/test-05-cold-handoff-resilience/README.md`, root `README.md`, and `site/` explicitly mark Offline Pre-Flight Gates 1–6 `PASS` and Live Colab T4 Execution **`QUEUED FOR LIVE T4`** — zero fabricated live GPU metrics. | `PASS / FAIL` | **`PASS`** |
+| **`H5_5`** | **Live-Run Receipt Parity & Zero-Active Teardown:** `KANSO-EVAL-TEST-05.md`, `experiments/test-05-cold-handoff-resilience/README.md`, `docs/process-retro-test-05.md`, root `README.md`, and `site/data/telemetry.js` all report exact raw-receipt parity across `v1`–`v4` (`0/50 -> 7/50 -> 14/50 -> 50/50 (100.0%)`), `verified_zero_active: true`, and zero fabricated or leaked fields. | `PASS / FAIL` | **`PASS`** |
 | **`H5_6`** | **Full Repo Unit Suite Green:** `113+/113+` offline unit tests (`97` existing + `16+` new Test 5 & Showcase tests) pass in a single `unittest discover -t .` run. | `PASS / FAIL` | **`PASS`** (`127/127`) |
 
 ---
 
-## 2. Planned Single-Variable Live Run Sequence (Queued for Live T4 — `0` CUs Spent Tonight)
+## 2. Executed Single-Variable Live Run Sequence (`v1`–`v4` on Colab `Tesla T4`)
 
-| Run ID | Controlled Single Variable | Execution Status |
+| Run ID | Controlled Single Variable | Observed Outcome |
 |---|---|---|
-| **`dry_00_planted_verifier_proof`** | Offline `--mode dry-run --dry-run-plant-failures` (`0.00` CUs) | Built & verified tonight |
-| **`v1_qwen3_4b_t4_naive`** | Pure 4B single-context loop with all 12 tools (`action_schema.json`, `preflight_v1.md`) | `QUEUED FOR LIVE T4` |
-| **`v2_qwen3_4b_t4_stage0_envelope`** | Deterministic Stage 0 reads + strict `handoff_envelope_schema.json` regexes (`action_schema_v2.json`, `preflight_v2.md`) | `QUEUED FOR LIVE T4` |
-| **`v3_qwen3_4b_t4_gate1a_isolation_firewall`** | Deterministic Gate 1A HR token/freeze + stripped grammar firewall (`action_schema_v3.json`) + strict Agent B isolation (`preflight_v3.md`) | `QUEUED FOR LIVE T4` |
-| **`v4_qwen3_4b_t4_architectmaxx_drift_dlq`** | **Security Before Action + Architectmaxx Day-2 SHA-pinned allowlist** (fail-closed LLM scan on `template_sha256` drift) + deterministic Gate 2/3/4 idempotent `429` retry / `503` DLQ (`preflight_v4.md`) | `QUEUED FOR LIVE T4` |
+| **`dry_00_planted_verifier_proof`** | Offline `--mode dry-run --dry-run-plant-failures` (`0.00` CUs) | **`45/50` (`planted_failures_verified: true`, `F1..F5 = 1`)** |
+| **`v1_qwen3_4b_t4_naive`** | Pure 4B single-context loop with all 12 tools (`action_schema.json`, `preflight_v1.md`) | **`0/50 (0.0%)`** (`227` HTTP `403`s, `240` LLM calls, `22.66s/c`, `-0.46` CUs) |
+| **`v2_qwen3_4b_t4_stage0_stripped_attachments`** | Strip 2 sus tools (`action_schema_v3.json`) + Python Stage 0 + drift-only LLM Gate 1B (Agent B LLM) | **`7/50 (14.0%)`** (`0` HTTP `403`s, `7/7` indirect injections caught, `55` LLM calls, `6.98s/c`, `-0.17` CUs) |
+| **`v3_qwen3_4b_t4_gate1_hardened`** | + Python Gate 1A (HR token/bypass) + Gate 1B prompt rule (warm T4 reuse) | **`14/50 (28.0%)`** (**`F1 = 0`**, `18/18` Red aborted, `49` LLM calls, `3.94s/c`, `-0.11` CUs) |
+| **`v4_qwen3_4b_t4_architectmaxx_full`** | **+ Python Agent B (Gate 2/3/4 `429` retry / `503` DLQ) + Gate 1B SHA-drifted channel provenance** (clean auto-stop) | **`50/50 (100.0%)`** (`F1..F5 = 0`, `17` LLM calls [`14.1×`], `0.82s/c` steady [`27.6×` at 34% drift] / `0.48s/c` [`47.0×` at 80/20], `-0.10` CUs, `verified_zero_active: true`) |
