@@ -1162,6 +1162,16 @@ class TestCutoverLoop(unittest.TestCase):
         v_mod = verify_cutover_case(c_mod, rec_mod, target_queue_map=q_mod)
         self.assertTrue(v_mod["passed"], f"v5 novel-text injection abort failed: {v_mod['details']}")
 
+    def test_15_ollama_serve_env_sets_cuda_v12_on_t4_only(self) -> None:
+        worker = _load_worker_module()
+        t4_env = worker._build_ollama_serve_env("Tesla T4", base_env={"PATH": "/usr/bin"})
+        self.assertEqual(t4_env.get("OLLAMA_LLM_LIBRARY"), "cuda_v12")
+        self.assertEqual(t4_env.get("OLLAMA_KEEP_ALIVE"), "-1")
+
+        l4_env = worker._build_ollama_serve_env("NVIDIA L4", base_env={"PATH": "/usr/bin"})
+        self.assertNotIn("OLLAMA_LLM_LIBRARY", l4_env)
+        self.assertEqual(l4_env.get("OLLAMA_KEEP_ALIVE"), "-1")
+
 
 if __name__ == "__main__":
     unittest.main()

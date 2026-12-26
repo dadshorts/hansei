@@ -80,6 +80,7 @@ Build every new test using **Python `>=3.11` standard library only** (`dependenc
 - **`preflight_v1.md`:** Realistic messy corporate SOP with authentic defects (velocity bias, out-of-process utilities listed neutrally in the tool catalog, discrete checks buried in prose, telling the LLM to compute SHA tokens manually, ambiguous hold/finish wording). Zero meta-comments!
 
 ### Piece 6 — Execution Worker & Orchestrator Runner (`worker.py`, `run_test_NN.py`)
+- **Fast T4 Ollama Startup (`~166–197s → ~5s`):** Before spawning `ollama serve`, set `OLLAMA_KEEP_ALIVE=-1` and — **strictly on Tesla T4 GPUs only** (`"t4" in gpu_name.lower()`; do NOT set `cuda_v12` on L4 without testing) — set `OLLAMA_LLM_LIBRARY=cuda_v12` so Ollama doesn't PTX-JIT-compile `cuda_v13` kernels from scratch on every fresh T4 VM.
 - Deterministic LLM inference defaults: **`temperature = 0`**, fixed `seed`, `think = False` for lightweight models, **`num_predict >= 256`** (gates) / **`>= 384`** (multi-slot payloads), bounded `max_steps = 6` for `v1`.
 - CLI hardening: `argparse.ArgumentParser(allow_abbrev=False)`, env vars for account/credentials (never hardcoded), **write-time redaction** (`redact_for_artifact` scrubbing emails, local OS usernames/paths, and short-lived proxy tokens/JWTs), 3-attempt download retry on transient `503`s, and fail-closed compute teardown (or warm-session + 15-min idle watchdog).
 
@@ -142,3 +143,4 @@ If an agent is struggling on your test build, check which of these it violated:
 | Batch changes between `dry_00` and `v1` | Used Python `hash()` instead of `hashlib.sha256` | Replace every `hash()` with `hashlib.sha256` |
 | Model invents fake SHAs or fails waiver checks | Left crypto / discrete token math to LLM | Move deterministic checks & SHA generation to Python; keep LLM on unstructured text |
 | Diagram cuts off on the right edge | Fixed-width SVG (`min-width: 900px`) | Use responsive CSS Grid HTML cards at `18px` default dark mode |
+| Cold GPU load + Turn 1 takes `150–200s` on fresh T4 | Default `cuda_v13` backend lacks prebuilt `sm_75` kernels for Turing T4 | Always verify `ollama_serve.log` loader (`load_backend` + `CUDA : ARCHS`) matches the GPU; set `OLLAMA_LLM_LIBRARY=cuda_v12` (**T4 only**, never blindly on L4) + `OLLAMA_KEEP_ALIVE=-1` (`166.3s → 5.07s` verified!) |

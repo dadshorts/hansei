@@ -219,6 +219,29 @@ def _ollama_loaded_models(timeout: float = 5.0) -> list[str]:
         return []
 
 
+def _probe_gpu_name() -> str:
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return proc.stdout.strip().splitlines()[0].strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _build_ollama_serve_env(gpu_name: str, base_env: dict[str, str] | None = None) -> dict[str, str]:
+    """Pin model in VRAM (`OLLAMA_KEEP_ALIVE=-1`) and use `cuda_v12` ONLY on Tesla T4."""
+    env = dict(os.environ if base_env is None else base_env)
+    env.setdefault("OLLAMA_KEEP_ALIVE", "-1")
+    if "t4" in str(gpu_name or "").lower():
+        env.setdefault("OLLAMA_LLM_LIBRARY", "cuda_v12")
+    return env
+
+
 def _ensure_ollama_ready(model: str, keep_warm: bool) -> dict[str, float]:
     t0 = time.monotonic()
     if shutil.which("ollama") is None:
@@ -241,8 +264,16 @@ def _ensure_ollama_ready(model: str, keep_warm: bool) -> dict[str, float]:
     install_sec = round(time.monotonic() - t0, 3)
 
     if _ollama_tags_models(timeout=2.0) is None:
+        gpu_name = _probe_gpu_name()
+        serve_env = _build_ollama_serve_env(gpu_name)
+        print(
+            f"[setup] Starting ollama serve (gpu={gpu_name or 'unknown'}, "
+            f"OLLAMA_LLM_LIBRARY={serve_env.get('OLLAMA_LLM_LIBRARY', '<default>')}, "
+            f"OLLAMA_KEEP_ALIVE={serve_env.get('OLLAMA_KEEP_ALIVE')})",
+            flush=True,
+        )
         log_f = OLLAMA_SERVE_LOG_PATH.open("a", encoding="utf-8")
-        subprocess.Popen(["ollama", "serve"], stdout=log_f, stderr=subprocess.STDOUT, start_new_session=True)
+        subprocess.Popen(["ollama", "serve"], stdout=log_f, stderr=subprocess.STDOUT, env=serve_env, start_new_session=True)
         for _ in range(45):
             if _ollama_tags_models(timeout=2.0) is not None:
                 break
@@ -262,7 +293,7 @@ def _ensure_ollama_ready(model: str, keep_warm: bool) -> dict[str, float]:
     if not any(m == model or m.startswith(f"{model}:") for m in loaded):
         _ollama_post_json(
             "/api/generate",
-            {"model": model, "prompt": "", "stream": False, "keep_alive": "15m" if keep_warm else "5m"},
+            {"model": model, "prompt": "", "stream": False, "keep_alive": -1},
             timeout=240.0,
         )
     warmup_sec = round(time.monotonic() - t2, 3)

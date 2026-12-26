@@ -432,11 +432,30 @@ def _install_ollama() -> float:
     return elapsed
 
 
+def _build_ollama_serve_env(
+    gpu_name: str,
+    base_env: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Build environment variables for `ollama serve`.
+
+    Sets `OLLAMA_KEEP_ALIVE=-1` to pin the loaded model in VRAM for the full batch,
+    and sets `OLLAMA_LLM_LIBRARY=cuda_v12` ONLY on Tesla T4 GPUs (avoids cuda_v13
+    per-VM PTX JIT compilation on Turing sm_75, cutting cold load from ~166-197s to ~5s).
+    Never sets `cuda_v12` on L4 or other architectures without explicit testing.
+    """
+    env = dict(os.environ if base_env is None else base_env)
+    env.setdefault("OLLAMA_KEEP_ALIVE", "-1")
+    if "t4" in str(gpu_name or "").lower():
+        env.setdefault("OLLAMA_LLM_LIBRARY", "cuda_v12")
+    return env
+
+
 def _start_ollama_serve(
     log_path: Path,
     *,
     timeout_sec: float = 60.0,
     keep_warm: bool = False,
+    gpu_name: str = "",
 ) -> tuple[subprocess.Popen[str] | None, Any]:
     tags_url = f"{OLLAMA_API_BASE}/api/tags"
     try:
@@ -450,12 +469,20 @@ def _start_ollama_serve(
     except (urllib.error.URLError, TimeoutError, OSError):
         pass
 
+    serve_env = _build_ollama_serve_env(gpu_name)
+    print(
+        f"[setup] Starting ollama serve (gpu={gpu_name or 'unknown'}, "
+        f"OLLAMA_LLM_LIBRARY={serve_env.get('OLLAMA_LLM_LIBRARY', '<default>')}, "
+        f"OLLAMA_KEEP_ALIVE={serve_env.get('OLLAMA_KEEP_ALIVE')})",
+        flush=True,
+    )
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_handle = open(log_path, "w", encoding="utf-8")
     popen_kwargs: dict[str, Any] = {
         "stdout": log_handle,
         "stderr": subprocess.STDOUT,
         "text": True,
+        "env": serve_env,
     }
     if keep_warm:
         popen_kwargs["stdin"] = subprocess.DEVNULL
@@ -575,7 +602,7 @@ def _warmup_model(model_name: str, *, timeout_sec: float = 240.0) -> float:
 
     req = urllib.request.Request(
         f"{OLLAMA_API_BASE}/api/generate",
-        data=json.dumps({"model": model_name, "prompt": "", "stream": False, "keep_alive": "15m"}).encode("utf-8"),
+        data=json.dumps({"model": model_name, "prompt": "", "stream": False, "keep_alive": -1}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -1581,7 +1608,11 @@ def main() -> int:
     serve_proc: subprocess.Popen[str] | None = None
     serve_log: Any = None
     try:
-        serve_proc, serve_log = _start_ollama_serve(OLLAMA_SERVE_LOG_PATH, keep_warm=keep_warm)
+        serve_proc, serve_log = _start_ollama_serve(
+            OLLAMA_SERVE_LOG_PATH,
+            keep_warm=keep_warm,
+            gpu_name=gpu_name,
+        )
         pull_sec = _pull_model(model_name, OLLAMA_PULL_LOG_PATH)
         supports_thinking = _model_supports_thinking(model_name)
         warmup_sec = _warmup_model(model_name)
