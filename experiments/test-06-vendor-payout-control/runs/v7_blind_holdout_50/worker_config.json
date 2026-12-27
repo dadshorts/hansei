@@ -1,0 +1,19 @@
+{
+  "architectmaxx_signed_allowlist": true,
+  "handle_midflight_409": true,
+  "hybrid_stage0_and_thread_llm": true,
+  "keep_warm": true,
+  "max_payout_attempts": 3,
+  "max_steps": 8,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 2048,
+  "num_predict": 384,
+  "ollama_llm_library": "",
+  "ollama_num_parallel": 4,
+  "retry_silent_empty_write": true,
+  "seed": 20261299,
+  "strict_compact_thread_schema": true,
+  "think": false,
+  "thread_num_predict": 256,
+  "worker_concurrency": 4
+}

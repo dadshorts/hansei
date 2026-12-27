@@ -1,0 +1,16 @@
+{
+  "avg_latency_ms": 332.88,
+  "cases_processed": 50,
+  "finished_at_utc": "2026-12-27T16:19:32.640627+00:00",
+  "inference_sec": 16.644,
+  "install_sec": 0.0,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 2048,
+  "ollama_num_parallel": 4,
+  "parse_error_count": 0,
+  "pull_sec": 0.003,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-27T16:19:15.965965+00:00",
+  "warmup_sec": 0.001,
+  "worker_concurrency": 4
+}

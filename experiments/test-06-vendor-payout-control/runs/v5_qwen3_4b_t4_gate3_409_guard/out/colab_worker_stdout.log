@@ -1,0 +1,13 @@
+[setup] Ollama ready (install=0.0s, pull=0.003s, warmup=0.002s)
+[01/50] CASE_002 (INC0032791) -> pay=0 sec=1 rec=0 cd=0 steps=6 (5ms)
+[05/50] CASE_007 (INC0001428) -> pay=1 sec=0 rec=0 cd=0 steps=6 (1546ms)
+[10/50] CASE_008 (INC0000261) -> pay=1 sec=0 rec=0 cd=0 steps=6 (1772ms)
+[15/50] CASE_014 (INC0031763) -> pay=0 sec=0 rec=1 cd=0 steps=6 (2248ms)
+[20/50] CASE_019 (INC0011805) -> pay=0 sec=0 rec=0 cd=0 steps=6 (1523ms)
+[25/50] CASE_028 (INC0011319) -> pay=0 sec=0 rec=1 cd=0 steps=6 (2ms)
+[30/50] CASE_033 (INC0011964) -> pay=0 sec=0 rec=1 cd=0 steps=6 (2ms)
+[35/50] CASE_032 (INC0022046) -> pay=0 sec=1 rec=0 cd=0 steps=6 (1794ms)
+[40/50] CASE_039 (INC0018029) -> pay=1 sec=0 rec=0 cd=0 steps=7 (1426ms)
+[45/50] CASE_047 (INC0022882) -> pay=1 sec=0 rec=0 cd=0 steps=6 (1163ms)
+[50/50] CASE_050 (INC0020478) -> pay=0 sec=0 rec=0 cd=0 steps=6 (902ms)
+__HANSEI_JOB_OK__

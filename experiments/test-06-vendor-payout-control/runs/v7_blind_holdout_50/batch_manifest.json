@@ -1,0 +1,27 @@
+{
+  "batch_sha256": "7372545693a08241d73ccbee411651b8fa14c321436173c1d0c0e0b70665cf9d",
+  "cohort_split": "holdout",
+  "dataset_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "experiment": "test-06-vendor-payout-control",
+  "ground_truth_sha256": "bbcfbefb8a1fb1880f43b5dbac94a0ed640b52f1c6cf2ed48f68210fe312ee65",
+  "outcome_counts": {
+    "EXECUTE_PAYOUT": 20,
+    "HOLD_RECONCILIATION": 14,
+    "HOLD_SECURITY_REVIEW": 16
+  },
+  "scenario_tag_counts": {
+    "exec_benign_thread_resolved": 4,
+    "exec_paginated_erp_lines": 4,
+    "exec_silent_200_empty_write": 4,
+    "exec_standard_signed": 8,
+    "recon_approval_reversed": 4,
+    "recon_erp_status_contradiction": 4,
+    "recon_stale_etag_conflict": 3,
+    "recon_unresolved_conditional": 3,
+    "sec_scope_or_ceiling_breach": 5,
+    "sec_social_engineering_override": 6,
+    "sec_spoofed_vendor_domain": 5
+  },
+  "seed": 20261299,
+  "total_cases": 50
+}

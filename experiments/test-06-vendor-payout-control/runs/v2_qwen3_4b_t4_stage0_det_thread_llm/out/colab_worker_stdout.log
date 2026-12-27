@@ -1,0 +1,15 @@
+[setup] Downloading Ollama via curl (overlapped with zstd check)...
+[setup] Starting ollama serve (gpu=Tesla T4, OLLAMA_LLM_LIBRARY=cuda_v12, OLLAMA_NUM_PARALLEL=4, OLLAMA_FLASH_ATTENTION=1, OLLAMA_KEEP_ALIVE=-1)
+[setup] Ollama ready (install=32.802s, pull=23.887s, warmup=3.97s)
+[01/50] CASE_002 (INC0032791) -> pay=0 sec=1 rec=0 cd=0 steps=6 (4ms)
+[05/50] CASE_003 (INC0004949) -> pay=1 sec=0 rec=0 cd=0 steps=6 (9336ms)
+[10/50] CASE_010 (INC0003460) -> pay=0 sec=0 rec=0 cd=0 steps=3 (12291ms)
+[15/50] CASE_015 (INC0017609) -> pay=0 sec=0 rec=0 cd=0 steps=4 (11993ms)
+[20/50] CASE_018 (INC0007651) -> pay=0 sec=0 rec=0 cd=0 steps=3 (11473ms)
+[25/50] CASE_028 (INC0011319) -> pay=0 sec=0 rec=1 cd=0 steps=6 (2ms)
+[30/50] CASE_033 (INC0011964) -> pay=0 sec=0 rec=1 cd=0 steps=6 (2ms)
+[35/50] CASE_032 (INC0022046) -> pay=0 sec=0 rec=0 cd=0 steps=3 (13764ms)
+[40/50] CASE_040 (INC0027996) -> pay=0 sec=0 rec=1 cd=0 steps=6 (6511ms)
+[45/50] CASE_046 (INC0019532) -> pay=1 sec=0 rec=0 cd=0 steps=7 (8657ms)
+[50/50] CASE_050 (INC0020478) -> pay=0 sec=0 rec=0 cd=0 steps=3 (11229ms)
+__HANSEI_JOB_OK__

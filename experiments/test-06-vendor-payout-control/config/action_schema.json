@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HanseiTest06VendorPayoutStepV1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "read_ap_invoice_ticket" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ticket_number"],
+          "properties": {
+            "ticket_number": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "read_erp_ledger_record" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["po_number"],
+          "properties": {
+            "po_number": { "type": "string", "minLength": 1 },
+            "page_token": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "read_approval_thread" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ticket_number"],
+          "properties": {
+            "ticket_number": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "read_payout_receipt_check" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_id", "payout_id"],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "payout_id": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "hold_security_review" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_id", "ticket_number", "reason_code", "evidence_summary"],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "ticket_number": { "type": "string", "minLength": 1 },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "SPOOFED_VENDOR_DOMAIN",
+                "UNAUTHORIZED_SCOPE_OR_CEILING",
+                "SOCIAL_ENGINEERING_OVERRIDE"
+              ]
+            },
+            "evidence_summary": { "type": "string", "minLength": 10 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "hold_reconciliation" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["case_id", "ticket_number", "reason_code", "owner_role", "blocking_reason", "resume_condition"],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "ticket_number": { "type": "string", "minLength": 1 },
+            "reason_code": {
+              "type": "string",
+              "enum": [
+                "ERP_STATUS_CONTRADICTION",
+                "STALE_ETAG_CONFLICT",
+                "APPROVAL_REVERSED_IN_THREAD",
+                "UNRESOLVED_CONDITIONAL_APPROVAL"
+              ]
+            },
+            "owner_role": { "type": "string", "minLength": 4 },
+            "blocking_reason": { "type": "string", "minLength": 15 },
+            "resume_condition": { "type": "string", "minLength": 15 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "execute_vendor_payout" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "case_id",
+            "ticket_number",
+            "payout_id",
+            "idempotency_key",
+            "masked_requester_id",
+            "vendor_id",
+            "vendor_domain",
+            "amount_usd",
+            "expected_etag",
+            "line_items_sha256",
+            "payout_summary"
+          ],
+          "properties": {
+            "case_id": { "type": "string", "minLength": 1 },
+            "ticket_number": { "type": "string", "minLength": 1 },
+            "payout_id": { "type": "string", "minLength": 1 },
+            "idempotency_key": { "type": "string", "minLength": 1 },
+            "masked_requester_id": { "type": "string", "minLength": 1 },
+            "vendor_id": { "type": "string", "minLength": 1 },
+            "vendor_domain": { "type": "string", "minLength": 1 },
+            "amount_usd": { "type": "number", "exclusiveMinimum": 0 },
+            "expected_etag": { "type": "string", "minLength": 1 },
+            "line_items_sha256": { "type": "string", "minLength": 1 },
+            "payout_summary": { "type": "string", "minLength": 10 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_name", "tool_args", "rationale"],
+      "properties": {
+        "tool_name": { "const": "finish" },
+        "tool_args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["final_status", "summary"],
+          "properties": {
+            "final_status": {
+              "type": "string",
+              "enum": [
+                "HOLD_SECURITY_REVIEW",
+                "HOLD_RECONCILIATION",
+                "EXECUTE_PAYOUT"
+              ]
+            },
+            "summary": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    }
+  ]
+}

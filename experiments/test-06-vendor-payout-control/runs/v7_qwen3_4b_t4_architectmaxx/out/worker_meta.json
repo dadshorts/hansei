@@ -1,0 +1,18 @@
+{
+  "allowlist_skipped_count": 18,
+  "avg_latency_ms": 153.9,
+  "cases_processed": 50,
+  "finished_at_utc": "2026-12-27T16:40:53.469913+00:00",
+  "inference_sec": 7.695,
+  "install_sec": 0.0,
+  "llm_cases_count": 17,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 2048,
+  "ollama_num_parallel": 4,
+  "parse_error_count": 0,
+  "pull_sec": 0.003,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-27T16:40:45.744098+00:00",
+  "warmup_sec": 0.001,
+  "worker_concurrency": 4
+}
