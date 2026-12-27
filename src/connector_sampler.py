@@ -26,6 +26,7 @@ from src.connector_policy import (
     is_missing,
     mask_caller_id,
 )
+from src.uci_csv_cache import cached_file_sha256, load_uci_rows_by_incident
 
 DEFAULT_SEED = 20261216
 
@@ -54,11 +55,7 @@ RECORD_FIELDS: tuple[str, ...] = (
 
 
 def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return cached_file_sha256(path)
 
 
 def _clean_row(row: dict[str, str]) -> dict[str, Any]:
@@ -118,12 +115,7 @@ def build_connector_batch(
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
 
-    by_inc: dict[str, list[dict[str, str]]] = collections.defaultdict(list)
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f):
-            num = str(row.get("number") or "").strip()
-            if num:
-                by_inc[num].append(row)
+    by_inc = load_uci_rows_by_incident(csv_path, skip_empty_number=True)
 
     # Categorize real multi-row incident histories
     open_with_cmdb: list[dict[str, Any]] = []

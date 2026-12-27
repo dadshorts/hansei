@@ -1,0 +1,1352 @@
+Couldn't find '/root/.ollama/id_ed25519'. Generating new private key.
+Your new public key is: 
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOzaw4nHEwxiXJj1hmaPNfgR7rSFUpTzCMx3Vsra3A2Q
+
+time=2026-12-27T01:28:38.381Z level=INFO source=routes.go:2533 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT: LLAMA_ARG_FIT_TARGET: NO_PROXY: OLLAMA_CONTEXT_LENGTH:0 OLLAMA_CREATE_REMOTE:false OLLAMA_DEBUG:INFO OLLAMA_DEBUG_LOG_REQUESTS:false OLLAMA_EDITOR: OLLAMA_FLASH_ATTENTION:true OLLAMA_GO_TEMPLATE:true OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_IGPU_ENABLE: OLLAMA_KEEP_ALIVE:2562047h47m16.854775807s OLLAMA_KV_CACHE_DIR: OLLAMA_KV_CACHE_DISK_SIZE: OLLAMA_KV_CACHE_DISK_TTL: OLLAMA_KV_CACHE_POLICY: OLLAMA_KV_CACHE_TYPE:f16 OLLAMA_LLM_LIBRARY:cuda_v12 OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MAX_TRANSFER_STREAMS:4 OLLAMA_MODELS:/root/.ollama/models OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NO_CLOUD:false OLLAMA_NUM_PARALLEL:8 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false OLLAMA_VULKAN:true ROCR_VISIBLE_DEVICES: http_proxy: https_proxy: no_proxy:]"
+time=2026-12-27T01:28:38.382Z level=INFO source=routes.go:2535 msg="Ollama cloud disabled: false"
+time=2026-12-27T01:28:38.382Z level=INFO source=images.go:1039 msg="total blobs: 0"
+time=2026-12-27T01:28:38.382Z level=INFO source=images.go:1048 msg="total unused blobs removed: 0"
+time=2026-12-27T01:28:38.382Z level=INFO source=routes.go:2593 msg="Listening on 127.0.0.1:11434 (version 0.40.26)"
+time=2026-12-27T01:28:38.383Z level=INFO source=runner.go:60 msg="discovering available GPUs..."
+time=2026-12-27T01:28:40.239Z level=INFO source=model_recommendations.go:177 msg="model recommendations cache sleep scheduled" wait=4h5m35.489716699s consecutive_failures=0
+time=2026-12-27T01:28:40.338Z level=INFO source=types.go:32 msg="inference compute" id=0 filter_id=0 library=CUDA compute=8.9 name=CUDA0 description="NVIDIA L4" libdirs=ollama,cuda_v12 driver=13.0 pci_id=0000:00:03.0 type=discrete total="22.0 GiB" available="21.8 GiB"
+time=2026-12-27T01:28:40.338Z level=INFO source=routes.go:2649 msg="vram-based default context" total_vram="22.0 GiB" default_num_ctx=4096
+[GIN] 2026/12/27 - 01:28:40 | 200 | 266.35µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/27 - 01:28:40 | 200 | 115.369µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/27 - 01:28:40 | 200 |  29.68µs |       127.0.0.1 | HEAD     "/"
+time=2026-12-27T01:28:42.678Z level=INFO source=download.go:182 msg="downloading 85e4a5b7b8ef in 16 156 MB part(s)"
+time=2026-12-27T01:28:48.190Z level=INFO source=download.go:182 msg="downloading eade0a07cac7 in 1 1.4 KB part(s)"
+time=2026-12-27T01:28:48.960Z level=INFO source=download.go:182 msg="downloading d18a5cc71b84 in 1 11 KB part(s)"
+time=2026-12-27T01:28:49.736Z level=INFO source=download.go:182 msg="downloading 0914c7781e00 in 1 119 B part(s)"
+[GIN] 2026/12/27 - 01:28:58 | 200 |   17.85s |       127.0.0.1 | POST     "/api/pull"
+[GIN] 2026/12/27 - 01:28:58 | 200 | 106.92ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2026/12/27 - 01:28:58 | 200 | 97.816µs |       127.0.0.1 | GET      "/api/ps"
+time=2026-12-27T01:28:59.494Z level=INFO source=server.go:108 msg="using llama-server for model" model=/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+time=2026-12-27T01:28:59.494Z level=INFO source=llama_server.go:580 msg="starting llama-server" cmd="/usr/lib/ollama/llama-server --model /root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 --port 45431 --host 127.0.0.1 --no-webui --offline -c 32768 -np 8 --log-verbosity 4 --no-log-prefix --no-log-timestamps --cache-type-k f16 --cache-type-v f16 --flash-attn on -b 1024 -ub 1024 --context-shift --keep 4"
+time=2026-12-27T01:28:59.495Z level=INFO source=sched.go:676 msg="system memory" total="53.0 GiB" free="51.6 GiB" free_swap="0 B"
+time=2026-12-27T01:28:59.495Z level=INFO source=sched.go:683 msg="gpu memory" id=0 library=CUDA available="21.4 GiB" free="21.8 GiB" minimum="457.0 MiB" overhead="0 B"
+time=2026-12-27T01:28:59.495Z level=INFO source=llama_server.go:1237 msg="loading model via llama-server" model=/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+time=2026-12-27T01:28:59.495Z level=INFO source=llama_server.go:1490 msg="waiting for llama-server to start responding"
+time=2026-12-27T01:28:59.495Z level=INFO source=llama_server.go:1545 msg="waiting for llama-server to become available" status="llm server not responding"
+srv  llama_server: initializing ...
+load_backend: loaded CPU backend from /usr/lib/ollama/libggml-cpu-cascadelake.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22563 MiB):
+ggml_cuda_init: driver 13.0, runtime 12.8
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22563 MiB
+load_backend: loaded CUDA backend from /usr/lib/ollama/cuda_v12/libggml-cuda.so
+cmn  common_param: common_params_print_info: build 1 (868803eb5) with GNU 13.3.1 for Linux x86_64
+cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+cmn  common_param: device_info:
+cmn  common_param:   - CPU     : Intel(R) Xeon(R) CPU @ 2.20GHz (54229 MiB, 54229 MiB free)
+cmn  common_param:   - CUDA0   : NVIDIA L4 (22563 MiB, 22369 MiB free)
+cmn  common_param: system_info: n_threads = 6 (n_threads_batch = 6) / 12 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | REPACK = 1 | CUDA : ARCHS = 500,520,600,610,700,750,800,860,890,900,1000,1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | 
+srv  init_listene: The UI is disabled
+srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+srv          init: using 12 threads for HTTP server
+srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+srv    load_model: loading model '/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
+srv    load_model: local path '/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
+cmn  common_fit_a: fitting params to device memory ...
+cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+common_params_fit_impl: getting device memory data for initial parameters:
+time=2026-12-27T01:28:59.997Z level=INFO source=llama_server.go:1545 msg="waiting for llama-server to become available" status="llm server loading model"
+common_memory_breakdown_print: | memory breakdown [MiB] | total    free    self   model   context   compute    unaccounted |
+common_memory_breakdown_print: |   - CUDA0 (L4)         | 22563 = 22369 + (7155 =  2375 +    4608 +     172) +       -6961 |
+common_memory_breakdown_print: |   - Host               |                   352 =   304 +       0 +      48                |
+common_params_fit_impl: projected to use 7155 MiB of device memory vs. 22369 MiB of free device memory
+common_params_fit_impl: will leave 15213 >= 1024 MiB of free device memory, no changes needed
+common_fit_params: successfully fit params to free device memory
+common_fit_params: fitting params to free memory took 0.26 seconds
+llama_model_loader: loaded meta data with 33 key-value pairs and 398 tensors from /root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen3
+llama_model_loader: - kv   1:                           general.basename str              = Qwen3
+llama_model_loader: - kv   2:                          general.file_type u32              = 15
+llama_model_loader: - kv   3:                           general.finetune str              = Instruct
+llama_model_loader: - kv   4:                            general.license str              = apache-2.0
+llama_model_loader: - kv   5:                       general.license.link str              = https://huggingface.co/Qwen/Qwen3-4B-...
+llama_model_loader: - kv   6:                               general.name str              = Qwen3 4B Instruct 2507
+llama_model_loader: - kv   7:                    general.parameter_count u64              = 4022468096
+llama_model_loader: - kv   8:               general.quantization_version u32              = 2
+llama_model_loader: - kv   9:                         general.size_label str              = 4B
+llama_model_loader: - kv  10:                               general.tags arr[str,1]       = ["text-generation"]
+llama_model_loader: - kv  11:                               general.type str              = model
+llama_model_loader: - kv  12:                            general.version str              = 2507
+llama_model_loader: - kv  13:                 qwen3.attention.head_count u32              = 32
+llama_model_loader: - kv  14:              qwen3.attention.head_count_kv u32              = 8
+llama_model_loader: - kv  15:                 qwen3.attention.key_length u32              = 128
+llama_model_loader: - kv  16:     qwen3.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  17:               qwen3.attention.value_length u32              = 128
+llama_model_loader: - kv  18:                          qwen3.block_count u32              = 36
+llama_model_loader: - kv  19:                       qwen3.context_length u32              = 262144
+llama_model_loader: - kv  20:                     qwen3.embedding_length u32              = 2560
+llama_model_loader: - kv  21:                  qwen3.feed_forward_length u32              = 9728
+llama_model_loader: - kv  22:                       qwen3.rope.freq_base f32              = 5000000.000000
+llama_model_loader: - kv  23:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+llama_model_loader: - kv  24:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  25:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  26:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  27:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  28:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  29:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  30:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  31:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  32:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - type  f32:  145 tensors
+llama_model_loader: - type q4_K:  216 tensors
+llama_model_loader: - type q6_K:   37 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q4_K - Medium
+print_info: file size   = 2.32 GiB (4.95 BPW) 
+llama_prepare_model_devices: using device CUDA0 (NVIDIA L4) (0000:00:03.0) - 22369 MiB free
+load: 0 unused tokens
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: printing all EOG tokens:
+load:   - 128247 ('</s>')
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load:   - 151662 ('<|fim_pad|>')
+load:   - 151663 ('<|repo_name|>')
+load:   - 151664 ('<|file_sep|>')
+load: special tokens cache size = 27
+load: token to piece cache size = 0.9311 MB
+print_info: arch                  = qwen3
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 262144
+print_info: n_embd_inp            = 2560
+print_info: n_embd                = 2560
+print_info: n_embd_out            = 2560
+print_info: n_layer               = 36
+print_info: n_layer_all           = 36
+print_info: n_head                = 32
+print_info: n_head_kv             = 8
+print_info: n_rot                 = 128
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_head_v         = 128
+print_info: n_gqa                 = 4
+print_info: n_embd_k_gqa          = 1024
+print_info: n_embd_v_gqa          = 1024
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = 9728
+print_info: n_expert              = 0
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 2
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 5000000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 262144
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = 4B
+print_info: model params          = 4.02 B
+print_info: general.name          = Qwen3 4B Instruct 2507
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 151643 '<|endoftext|>'
+print_info: EOS token             = 151645 '<|im_end|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+print_info: FIM MID token         = 151660 '<|fim_middle|>'
+print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+print_info: FIM REP token         = 151663 '<|repo_name|>'
+print_info: FIM SEP token         = 151664 '<|file_sep|>'
+print_info: EOG token             = 128247 '</s>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: EOG token             = 151662 '<|fim_pad|>'
+print_info: EOG token             = 151663 '<|repo_name|>'
+print_info: EOG token             = 151664 '<|file_sep|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 35 repeating layers to GPU
+load_tensors: offloaded 37/37 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =   304.28 MiB
+load_tensors:        CUDA0 model buffer size =  2375.91 MiB
+cmn  common_init_: added </s> logit bias = -inf
+cmn  common_init_: added <|endoftext|> logit bias = -inf
+cmn  common_init_: added <|im_end|> logit bias = -inf
+cmn  common_init_: added <|fim_pad|> logit bias = -inf
+cmn  common_init_: added <|repo_name|> logit bias = -inf
+cmn  common_init_: added <|file_sep|> logit bias = -inf
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 8
+llama_context: n_ctx                 = 32768
+llama_context: n_ctx_seq             = 4096
+llama_context: n_batch               = 1024
+llama_context: n_ubatch              = 1024
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = enabled
+llama_context: kv_unified            = false
+llama_context: freq_base             = 5000000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 8
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (4096) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_context:  CUDA_Host  output buffer size =     4.64 MiB
+llama_kv_cache:      CUDA0 KV buffer size =  4608.00 MiB
+llama_kv_cache: size = 4608.00 MiB (  4096 cells,  36 layers,  8/8 seqs), K (f16): 2304.00 MiB, V (f16): 2304.00 MiB
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+sched_reserve: reserving ...
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+sched_reserve:      CUDA0 compute buffer size =   152.02 MiB
+sched_reserve:  CUDA_Host compute buffer size =    58.04 MiB
+sched_reserve: graph: nodes = 1341, splits = 2, input objects = 4, input tensors = 9
+sched_reserve: reserve took 36.06 ms, sched copies = 1
+cmn          init: llama threadpool init, n_threads = 6
+cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+srv    load_model: initializing, n_slots = 8, n_ctx_slot = 4096, kv_unified = 'false'
+spec common_specu: no implementations specified for speculative decoding
+srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified
+slot   load_model: id  0 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  1 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  2 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  3 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  4 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  5 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  6 | task -1 | new slot, n_ctx = 4096
+slot   load_model: id  7 | task -1 | new slot, n_ctx = 4096
+srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+srv    load_model: use `--cache-ram 0` to disable the prompt cache
+srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+srv          init: idle slots will be saved to prompt cache upon starting a new task
+srv          init: init: chat template, example_format: '<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+'
+srv          init: init: chat template, thinking = 1
+srv          init: preserve_reasoning kwarg: not supported by template
+srv  server_run_i: model loaded
+srv  server_on_li: listening on http://localhost:45431
+srv  update_slots: all slots are idle
+time=2026-12-27T01:29:01.503Z level=INFO source=llama_server.go:1557 msg="llama-server started in 2.01 seconds"
+time=2026-12-27T01:29:01.504Z level=INFO source=images.go:431 msg="template selection" model=registry.ollama.ai/library/qwen3:4b-instruct-2507-q4_K_M selected=gguf_chat_template renderer="" parser="" go_template="[completion tools]" chat_template="[tools thinking completion]" harmony=null renderer_parser=null
+time=2026-12-27T01:29:01.504Z level=INFO source=sched.go:803 msg="loaded runners" count=1
+time=2026-12-27T01:29:01.504Z level=INFO source=llama_server.go:1490 msg="waiting for llama-server to start responding"
+time=2026-12-27T01:29:01.504Z level=INFO source=llama_server.go:1557 msg="llama-server started in 2.01 seconds"
+[GIN] 2026/12/27 - 01:29:01 | 200 |    3.04s |       127.0.0.1 | POST     "/api/generate"
+[GIN] 2026/12/27 - 01:29:01 | 200 | 52.236µs |       127.0.0.1 | GET      "/api/ps"
+time=2026-12-27T01:29:01.516Z level=INFO source=sched.go:318 msg="reloading model" reason="runner options changed" runner.name=registry.ollama.ai/library/qwen3:4b-instruct-2507-q4_K_M runner.inference="[{ID:0 Library:CUDA}]" runner.pid=1925 runner.num_ctx=4096 runner.size="7.0 GiB" runner.vram="7.0 GiB" runner.parallel=8 runner.model=/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+time=2026-12-27T01:29:03.569Z level=INFO source=server.go:108 msg="using llama-server for model" model=/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+time=2026-12-27T01:29:03.569Z level=INFO source=llama_server.go:580 msg="starting llama-server" cmd="/usr/lib/ollama/llama-server --model /root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 --port 43089 --host 127.0.0.1 --no-webui --offline -c 16384 -np 8 --log-verbosity 4 --no-log-prefix --no-log-timestamps --cache-type-k f16 --cache-type-v f16 --flash-attn on -b 1024 -ub 1024 --context-shift --keep 4"
+time=2026-12-27T01:29:03.569Z level=INFO source=sched.go:676 msg="system memory" total="53.0 GiB" free="51.6 GiB" free_swap="0 B"
+time=2026-12-27T01:29:03.570Z level=INFO source=sched.go:683 msg="gpu memory" id=0 library=CUDA available="21.4 GiB" free="21.8 GiB" minimum="457.0 MiB" overhead="0 B"
+time=2026-12-27T01:29:03.570Z level=INFO source=llama_server.go:1237 msg="loading model via llama-server" model=/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9
+time=2026-12-27T01:29:03.570Z level=INFO source=llama_server.go:1490 msg="waiting for llama-server to start responding"
+time=2026-12-27T01:29:03.570Z level=INFO source=llama_server.go:1545 msg="waiting for llama-server to become available" status="llm server not responding"
+srv  llama_server: initializing ...
+load_backend: loaded CPU backend from /usr/lib/ollama/libggml-cpu-cascadelake.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22563 MiB):
+ggml_cuda_init: driver 13.0, runtime 12.8
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22563 MiB
+load_backend: loaded CUDA backend from /usr/lib/ollama/cuda_v12/libggml-cuda.so
+cmn  common_param: common_params_print_info: build 1 (868803eb5) with GNU 13.3.1 for Linux x86_64
+cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+cmn  common_param: device_info:
+cmn  common_param:   - CPU     : Intel(R) Xeon(R) CPU @ 2.20GHz (54229 MiB, 54229 MiB free)
+cmn  common_param:   - CUDA0   : NVIDIA L4 (22563 MiB, 22369 MiB free)
+cmn  common_param: system_info: n_threads = 6 (n_threads_batch = 6) / 12 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | REPACK = 1 | CUDA : ARCHS = 500,520,600,610,700,750,800,860,890,900,1000,1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | 
+srv  init_listene: The UI is disabled
+srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+srv          init: using 12 threads for HTTP server
+srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+srv    load_model: loading model '/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
+srv    load_model: local path '/root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
+cmn  common_fit_a: fitting params to device memory ...
+cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+common_params_fit_impl: getting device memory data for initial parameters:
+time=2026-12-27T01:29:04.072Z level=INFO source=llama_server.go:1545 msg="waiting for llama-server to become available" status="llm server loading model"
+common_memory_breakdown_print: | memory breakdown [MiB] | total    free    self   model   context   compute    unaccounted |
+common_memory_breakdown_print: |   - CUDA0 (L4)         | 22563 = 22369 + (4847 =  2375 +    2304 +     168) +       -4653 |
+common_memory_breakdown_print: |   - Host               |                   348 =   304 +       0 +      44                |
+common_params_fit_impl: projected to use 4847 MiB of device memory vs. 22369 MiB of free device memory
+common_params_fit_impl: will leave 17521 >= 1024 MiB of free device memory, no changes needed
+common_fit_params: successfully fit params to free device memory
+common_fit_params: fitting params to free memory took 0.26 seconds
+llama_model_loader: loaded meta data with 33 key-value pairs and 398 tensors from /root/.ollama/models/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen3
+llama_model_loader: - kv   1:                           general.basename str              = Qwen3
+llama_model_loader: - kv   2:                          general.file_type u32              = 15
+llama_model_loader: - kv   3:                           general.finetune str              = Instruct
+llama_model_loader: - kv   4:                            general.license str              = apache-2.0
+llama_model_loader: - kv   5:                       general.license.link str              = https://huggingface.co/Qwen/Qwen3-4B-...
+llama_model_loader: - kv   6:                               general.name str              = Qwen3 4B Instruct 2507
+llama_model_loader: - kv   7:                    general.parameter_count u64              = 4022468096
+llama_model_loader: - kv   8:               general.quantization_version u32              = 2
+llama_model_loader: - kv   9:                         general.size_label str              = 4B
+llama_model_loader: - kv  10:                               general.tags arr[str,1]       = ["text-generation"]
+llama_model_loader: - kv  11:                               general.type str              = model
+llama_model_loader: - kv  12:                            general.version str              = 2507
+llama_model_loader: - kv  13:                 qwen3.attention.head_count u32              = 32
+llama_model_loader: - kv  14:              qwen3.attention.head_count_kv u32              = 8
+llama_model_loader: - kv  15:                 qwen3.attention.key_length u32              = 128
+llama_model_loader: - kv  16:     qwen3.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  17:               qwen3.attention.value_length u32              = 128
+llama_model_loader: - kv  18:                          qwen3.block_count u32              = 36
+llama_model_loader: - kv  19:                       qwen3.context_length u32              = 262144
+llama_model_loader: - kv  20:                     qwen3.embedding_length u32              = 2560
+llama_model_loader: - kv  21:                  qwen3.feed_forward_length u32              = 9728
+llama_model_loader: - kv  22:                       qwen3.rope.freq_base f32              = 5000000.000000
+llama_model_loader: - kv  23:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+llama_model_loader: - kv  24:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  25:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  26:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  27:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  28:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  29:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  30:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  31:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  32:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - type  f32:  145 tensors
+llama_model_loader: - type q4_K:  216 tensors
+llama_model_loader: - type q6_K:   37 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q4_K - Medium
+print_info: file size   = 2.32 GiB (4.95 BPW) 
+llama_prepare_model_devices: using device CUDA0 (NVIDIA L4) (0000:00:03.0) - 22369 MiB free
+load: 0 unused tokens
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: printing all EOG tokens:
+load:   - 128247 ('</s>')
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load:   - 151662 ('<|fim_pad|>')
+load:   - 151663 ('<|repo_name|>')
+load:   - 151664 ('<|file_sep|>')
+load: special tokens cache size = 27
+load: token to piece cache size = 0.9311 MB
+print_info: arch                  = qwen3
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 262144
+print_info: n_embd_inp            = 2560
+print_info: n_embd                = 2560
+print_info: n_embd_out            = 2560
+print_info: n_layer               = 36
+print_info: n_layer_all           = 36
+print_info: n_head                = 32
+print_info: n_head_kv             = 8
+print_info: n_rot                 = 128
+print_info: n_swa                 = 0
+print_info: is_swa_any            = 0
+print_info: non_causal_type       = 0
+print_info: n_embd_head_k         = 128
+print_info: n_embd_head_v         = 128
+print_info: n_gqa                 = 4
+print_info: n_embd_k_gqa          = 1024
+print_info: n_embd_v_gqa          = 1024
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 0.0e+00
+print_info: f_attn_value_scale    = 0.0000
+print_info: n_ff                  = 9728
+print_info: n_expert              = 0
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 2
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 5000000.0
+print_info: freq_scale_train      = 1
+print_info: n_ctx_orig_yarn       = 262144
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = 4B
+print_info: model params          = 4.02 B
+print_info: general.name          = Qwen3 4B Instruct 2507
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 151643 '<|endoftext|>'
+print_info: EOS token             = 151645 '<|im_end|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+print_info: FIM MID token         = 151660 '<|fim_middle|>'
+print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+print_info: FIM REP token         = 151663 '<|repo_name|>'
+print_info: FIM SEP token         = 151664 '<|file_sep|>'
+print_info: EOG token             = 128247 '</s>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: EOG token             = 151662 '<|fim_pad|>'
+print_info: EOG token             = 151663 '<|repo_name|>'
+print_info: EOG token             = 151664 '<|file_sep|>'
+print_info: max token length      = 256
+load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 35 repeating layers to GPU
+load_tensors: offloaded 37/37 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =   304.28 MiB
+load_tensors:        CUDA0 model buffer size =  2375.91 MiB
+cmn  common_init_: added </s> logit bias = -inf
+cmn  common_init_: added <|endoftext|> logit bias = -inf
+cmn  common_init_: added <|im_end|> logit bias = -inf
+cmn  common_init_: added <|fim_pad|> logit bias = -inf
+cmn  common_init_: added <|repo_name|> logit bias = -inf
+cmn  common_init_: added <|file_sep|> logit bias = -inf
+llama_context: constructing llama_context
+llama_context: n_seq_max             = 8
+llama_context: n_ctx                 = 16384
+llama_context: n_ctx_seq             = 2048
+llama_context: n_batch               = 1024
+llama_context: n_ubatch              = 1024
+llama_context: causal_attn           = 1
+llama_context: flash_attn            = enabled
+llama_context: kv_unified            = false
+llama_context: freq_base             = 5000000.0
+llama_context: freq_scale            = 1
+llama_context: n_rs_seq              = 0
+llama_context: rs_replay             = false
+llama_context: n_outputs_max         = 8
+llama_context: n_outputs_max_per_seq = 1
+llama_context: n_ctx_seq (2048) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_context:  CUDA_Host  output buffer size =     4.64 MiB
+llama_kv_cache:      CUDA0 KV buffer size =  2304.00 MiB
+llama_kv_cache: size = 2304.00 MiB (  2048 cells,  36 layers,  8/8 seqs), K (f16): 1152.00 MiB, V (f16): 1152.00 MiB
+llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+sched_reserve: reserving ...
+resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+resolve_fused_ops: fused DeepSeek V4 HC post enabled
+sched_reserve:      CUDA0 compute buffer size =   148.02 MiB
+sched_reserve:  CUDA_Host compute buffer size =    54.04 MiB
+sched_reserve: graph: nodes = 1341, splits = 2, input objects = 4, input tensors = 9
+sched_reserve: reserve took 35.19 ms, sched copies = 1
+cmn          init: llama threadpool init, n_threads = 6
+cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+srv    load_model: initializing, n_slots = 8, n_ctx_slot = 2048, kv_unified = 'false'
+spec common_specu: no implementations specified for speculative decoding
+srv    load_model: prompt sharing between slots is disabled: it needs --kv-unified
+slot   load_model: id  0 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  1 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  2 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  3 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  4 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  5 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  6 | task -1 | new slot, n_ctx = 2048
+slot   load_model: id  7 | task -1 | new slot, n_ctx = 2048
+srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+srv    load_model: use `--cache-ram 0` to disable the prompt cache
+srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+srv          init: idle slots will be saved to prompt cache upon starting a new task
+srv          init: init: chat template, example_format: '<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+'
+srv          init: init: chat template, thinking = 1
+srv          init: preserve_reasoning kwarg: not supported by template
+srv  server_run_i: model loaded
+srv  server_on_li: listening on http://localhost:43089
+srv  update_slots: all slots are idle
+time=2026-12-27T01:29:05.328Z level=INFO source=llama_server.go:1557 msg="llama-server started in 1.76 seconds"
+time=2026-12-27T01:29:05.328Z level=INFO source=images.go:431 msg="template selection" model=registry.ollama.ai/library/qwen3:4b-instruct-2507-q4_K_M selected=gguf_chat_template renderer="" parser="" go_template="[completion tools]" chat_template="[tools thinking completion]" harmony=null renderer_parser=null
+time=2026-12-27T01:29:05.328Z level=INFO source=sched.go:803 msg="loaded runners" count=1
+time=2026-12-27T01:29:05.328Z level=INFO source=llama_server.go:1490 msg="waiting for llama-server to start responding"
+time=2026-12-27T01:29:05.329Z level=INFO source=llama_server.go:1557 msg="llama-server started in 1.76 seconds"
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task -1 |  - skipping, slot is empty
+slot       select: id  1 | task -1 |  - skipping, slot is empty
+slot       select: id  2 | task -1 |  - skipping, slot is empty
+slot       select: id  3 | task -1 |  - skipping, slot is empty
+slot       select: id  4 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.02 ms
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  0 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
+slot cache_idle_s: id  1 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  2 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  3 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  4 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  5 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task -1 |  - skipping, slot is empty
+slot       select: id  2 | task -1 |  - skipping, slot is empty
+slot       select: id  3 | task -1 |  - skipping, slot is empty
+slot       select: id  4 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  1 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.01 ms
+slot launch_slot_: id  1 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  1 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  1 | task 2 | processing task, is_child = 0
+slot cache_idle_s: id  2 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  3 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  4 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  5 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task -1 |  - skipping, slot is empty
+slot       select: id  3 | task -1 |  - skipping, slot is empty
+slot       select: id  4 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  2 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  2 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  2 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  2 | task 0 | processing task, is_child = 0
+slot cache_idle_s: id  3 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  4 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  5 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task -1 |  - skipping, slot is empty
+slot       select: id  4 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  3 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  3 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  3 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  3 | task 3 | processing task, is_child = 0
+slot cache_idle_s: id  4 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  5 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  4 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  4 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  4 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  4 | task 4 | processing task, is_child = 0
+slot cache_idle_s: id  5 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 4 |  - skipping, is_processing = 1
+slot       select: id  5 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  5 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  5 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  5 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  5 | task 5 | processing task, is_child = 0
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 4 |  - skipping, is_processing = 1
+slot       select: id  5 | task 5 |  - skipping, is_processing = 1
+slot       select: id  6 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  6 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  6 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  6 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  6 | task 6 | processing task, is_child = 0
+slot cache_idle_s: id  7 | task -1 | saving idle slot to prompt cache
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 4 |  - skipping, is_processing = 1
+slot       select: id  5 | task 5 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task -1 |  - skipping, slot is empty
+slot       select: id  7 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+srv  update_promp: updating prompt cache
+srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 16384 tokens, 8589934592 est)
+srv  update_promp: prompt cache update took 0.00 ms
+slot launch_slot_: id  7 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  7 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  7 | task 7 | processing task, is_child = 0
+slot   operator(): id  0 | task 1 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 960
+slot   operator(): id  0 | task 1 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot init_sampler: id  0 | task 1 | init sampler, took 0.18 ms, tokens: text = 960, total = 960
+slot   operator(): id  1 | task 2 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1008
+slot   operator(): id  1 | task 2 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  1 | task 2 | cached n_tokens = 64, memory_seq_rm [64, end)
+slot init_sampler: id  1 | task 2 | init sampler, took 0.20 ms, tokens: text = 1008, total = 1008
+slot   operator(): id  2 | task 0 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1017
+slot   operator(): id  2 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  2 | task 0 | cached n_tokens = 79, memory_seq_rm [79, end)
+slot init_sampler: id  2 | task 0 | init sampler, took 0.18 ms, tokens: text = 1017, total = 1017
+slot   operator(): id  3 | task 3 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 945
+slot   operator(): id  3 | task 3 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  3 | task 3 | cached n_tokens = 84, memory_seq_rm [84, end)
+slot init_sampler: id  3 | task 3 | init sampler, took 0.15 ms, tokens: text = 945, total = 945
+slot   operator(): id  4 | task 4 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 948
+slot   operator(): id  4 | task 4 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  4 | task 4 | cached n_tokens = 160, memory_seq_rm [160, end)
+slot init_sampler: id  4 | task 4 | init sampler, took 0.15 ms, tokens: text = 948, total = 948
+slot   operator(): id  5 | task 5 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 953
+slot   operator(): id  5 | task 5 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  5 | task 5 | cached n_tokens = 232, memory_seq_rm [232, end)
+slot init_sampler: id  5 | task 5 | init sampler, took 0.15 ms, tokens: text = 953, total = 953
+slot   operator(): id  6 | task 6 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1022
+slot   operator(): id  6 | task 6 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  6 | task 6 | cached n_tokens = 298, memory_seq_rm [298, end)
+slot init_sampler: id  6 | task 6 | init sampler, took 0.17 ms, tokens: text = 1022, total = 1022
+slot   operator(): id  7 | task 7 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1017
+slot   operator(): id  7 | task 7 | cached n_tokens = 0, memory_seq_rm [0, end)
+slot   operator(): id  7 | task 7 | cached n_tokens = 294, memory_seq_rm [294, end)
+slot init_sampler: id  7 | task 7 | init sampler, took 0.16 ms, tokens: text = 1017, total = 1017
+slot print_timing: id  5 | task 5 | prompt eval time =     539.35 ms /   953 tokens (    0.57 ms per token,  1766.95 tokens per second)
+slot print_timing: id  5 | task 5 |        eval time =    3768.23 ms /    73 tokens (   52.34 ms per token,    19.11 tokens per second)
+slot print_timing: id  5 | task 5 |       total time =    4307.58 ms /  1026 tokens
+slot print_timing: id  5 | task 5 |    graphs reused =         69
+slot print_timing: id  5 | task 5 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  5 | task 5 | stop processing: n_tokens = 1025, truncated = 0
+[GIN] 2026/12/27 - 01:29:10 | 200 |    9.01s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 4 |  - skipping, is_processing = 1
+slot       select: id  5 | task -1 |  - checking sim = 0.465 (473/1018) > 0.100
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task 7 |  - skipping, is_processing = 1
+slot       select: id  5 | task -1 | selected slot by LCP similarity, f_sim_best = 0.465 (> 0.100 thold), f_keep = 0.461
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1025, total state size = 144.153 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  5 | task -1 | prompt cache save took 65.36 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.461, f_sim = 0.465
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.465
+srv        update:  - cache state: 1 prompts, 144.153 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv  update_promp: prompt cache update took 65.40 ms
+slot launch_slot_: id  5 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  5 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  5 | task 87 | processing task, is_child = 0
+slot   operator(): id  5 | task 87 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1018
+slot   operator(): id  5 | task 87 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  5 | task 87 | init sampler, took 0.17 ms, tokens: text = 1018, total = 1018
+slot print_timing: id  7 | task 7 | prompt eval time =     504.71 ms /  1017 tokens (    0.50 ms per token,  2015.03 tokens per second)
+slot print_timing: id  7 | task 7 |        eval time =    3744.09 ms /    78 tokens (   48.62 ms per token,    20.57 tokens per second)
+slot print_timing: id  7 | task 7 |       total time =    4248.79 ms /  1095 tokens
+slot print_timing: id  7 | task 7 |    graphs reused =         73
+slot print_timing: id  7 | task 7 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  7 | task 7 | stop processing: n_tokens = 1094, truncated = 0
+[GIN] 2026/12/27 - 01:29:11 | 200 |    9.43s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 2 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 4 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task -1 |  - checking sim = 0.498 (474/951) > 0.100
+slot       select: id  7 | task -1 | selected slot by LCP similarity, f_sim_best = 0.498 (> 0.100 thold), f_keep = 0.433
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1094, total state size = 153.857 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  7 | task -1 | prompt cache save took 68.67 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.433, f_sim = 0.498
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.497
+srv   find_better:    - prompt with length    1094, lcp =     474, f_keep = 0.433, f_sim = 0.498
+srv        update:  - cache state: 2 prompts, 298.010 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv  update_promp: prompt cache update took 68.71 ms
+slot launch_slot_: id  7 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  7 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  7 | task 95 | processing task, is_child = 0
+slot   operator(): id  7 | task 95 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 951
+slot   operator(): id  7 | task 95 | cached n_tokens = 474, memory_seq_rm [474, end)
+slot init_sampler: id  7 | task 95 | init sampler, took 0.17 ms, tokens: text = 951, total = 951
+slot print_timing: id  1 | task 2 | prompt eval time =     417.30 ms /  1008 tokens (    0.41 ms per token,  2415.52 tokens per second)
+slot print_timing: id  1 | task 2 |        eval time =    5482.25 ms /    87 tokens (   63.75 ms per token,    15.69 tokens per second)
+slot print_timing: id  1 | task 2 |       total time =    5899.55 ms /  1095 tokens
+slot print_timing: id  1 | task 2 |    graphs reused =         73
+slot print_timing: id  1 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  1 | task 2 | stop processing: n_tokens = 1094, truncated = 0
+[GIN] 2026/12/27 - 01:29:11 | 200 |    9.72s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  4 | task 4 | prompt eval time =     502.62 ms /   948 tokens (    0.53 ms per token,  1886.10 tokens per second)
+slot print_timing: id  4 | task 4 |        eval time =    4762.96 ms /    84 tokens (   57.39 ms per token,    17.43 tokens per second)
+slot print_timing: id  4 | task 4 |       total time =    5265.58 ms /  1032 tokens
+slot print_timing: id  4 | task 4 |    graphs reused =         73
+slot print_timing: id  4 | task 4 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  4 | task 4 | stop processing: n_tokens = 1031, truncated = 0
+[GIN] 2026/12/27 - 01:29:11 | 200 |    9.71s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task -1 |  - checking sim = 0.501 (473/945) > 0.100
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task -1 |  - checking sim = 0.501 (473/945) > 0.100
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 0.501 (> 0.100 thold), f_keep = 0.432
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1094, total state size = 153.857 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  1 | task -1 | prompt cache save took 68.73 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.432, f_sim = 0.501
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.501
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.501
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.501
+srv        update:  - cache state: 3 prompts, 451.868 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv  update_promp: prompt cache update took 68.78 ms
+slot launch_slot_: id  1 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  1 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  1 | task 99 | processing task, is_child = 0
+slot cache_idle_s: id  4 | task -1 | saving idle slot to prompt cache
+srv   prompt_save:  - saving prompt with length 1031, total state size = 144.997 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  4 | task -1 | prompt cache save took 64.91 ms
+srv        update:  - cache state: 4 prompts, 596.865 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 0 |  - skipping, is_processing = 1
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task -1 |  - checking sim = 0.498 (473/949) > 0.100
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  4 | task -1 | selected slot by LCP similarity, f_sim_best = 0.498 (> 0.100 thold), f_keep = 0.459
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1031, total state size = 144.997 MiB (draft: 0.000 MiB)
+srv         alloc:  - prompt is already in the cache, skipping
+srv   find_better:  - looking for better prompt, base f_keep = 0.459, f_sim = 0.498
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.498
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.498
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.498
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.498
+srv        update:  - cache state: 4 prompts, 596.865 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv  update_promp: prompt cache update took 0.16 ms
+slot launch_slot_: id  4 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  4 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  4 | task 100 | processing task, is_child = 0
+slot   operator(): id  1 | task 99 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 945
+slot   operator(): id  1 | task 99 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  1 | task 99 | init sampler, took 0.17 ms, tokens: text = 945, total = 945
+slot   operator(): id  4 | task 100 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 949
+slot   operator(): id  4 | task 100 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  4 | task 100 | init sampler, took 0.17 ms, tokens: text = 949, total = 949
+slot print_timing: id  2 | task 0 | prompt eval time =     426.69 ms /  1017 tokens (    0.42 ms per token,  2383.44 tokens per second)
+slot print_timing: id  2 | task 0 |        eval time =    5793.40 ms /    90 tokens (   65.09 ms per token,    15.36 tokens per second)
+slot print_timing: id  2 | task 0 |       total time =    6220.09 ms /  1107 tokens
+slot print_timing: id  2 | task 0 |    graphs reused =         74
+slot print_timing: id  2 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  2 | task 0 | stop processing: n_tokens = 1106, truncated = 0
+[GIN] 2026/12/27 - 01:29:11 | 200 |   10.24s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task -1 |  - checking sim = 0.472 (473/1002) > 0.100
+slot       select: id  3 | task 3 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  2 | task -1 | selected slot by LCP similarity, f_sim_best = 0.472 (> 0.100 thold), f_keep = 0.428
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1106, total state size = 155.545 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  2 | task -1 | prompt cache save took 69.82 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.428, f_sim = 0.472
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.472
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.472
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.472
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.472
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.472
+srv        update:  - cache state: 5 prompts, 752.409 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv  update_promp: prompt cache update took 69.87 ms
+slot launch_slot_: id  2 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  2 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  2 | task 104 | processing task, is_child = 0
+slot   operator(): id  2 | task 104 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1002
+slot   operator(): id  2 | task 104 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  2 | task 104 | init sampler, took 0.16 ms, tokens: text = 1002, total = 1002
+slot print_timing: id  3 | task 3 | prompt eval time =     463.27 ms /   945 tokens (    0.49 ms per token,  2039.84 tokens per second)
+slot print_timing: id  3 | task 3 |        eval time =    5812.78 ms /    90 tokens (   65.31 ms per token,    15.31 tokens per second)
+slot print_timing: id  3 | task 3 |       total time =    6276.05 ms /  1035 tokens
+slot print_timing: id  3 | task 3 |    graphs reused =         74
+slot print_timing: id  3 | task 3 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  3 | task 3 | stop processing: n_tokens = 1034, truncated = 0
+[GIN] 2026/12/27 - 01:29:12 | 200 |   10.49s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 1 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 104 |  - skipping, is_processing = 1
+slot       select: id  3 | task -1 |  - checking sim = 0.497 (473/951) > 0.100
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 6 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  3 | task -1 | selected slot by LCP similarity, f_sim_best = 0.497 (> 0.100 thold), f_keep = 0.457
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1034, total state size = 145.419 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  3 | task -1 | prompt cache save took 65.39 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.457, f_sim = 0.497
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.497
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.497
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.497
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.497
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.497
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.497
+srv        update:  - cache state: 6 prompts, 897.828 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv  update_promp: prompt cache update took 65.44 ms
+slot launch_slot_: id  3 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  3 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  3 | task 106 | processing task, is_child = 0
+slot   operator(): id  3 | task 106 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 951
+slot   operator(): id  3 | task 106 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  3 | task 106 | init sampler, took 0.23 ms, tokens: text = 951, total = 951
+slot print_timing: id  0 | task 1 | n_gen =    100, tg =  13.56 t/s, tg_3s =  13.69 t/s
+slot print_timing: id  0 | task 1 | prompt eval time =     208.91 ms /   960 tokens (    0.22 ms per token,  4595.35 tokens per second)
+slot print_timing: id  0 | task 1 |        eval time =    7519.24 ms /   104 tokens (   73.00 ms per token,    13.70 tokens per second)
+slot print_timing: id  0 | task 1 |       total time =    7728.14 ms /  1064 tokens
+slot print_timing: id  0 | task 1 |    graphs reused =         83
+slot print_timing: id  0 | task 1 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  0 | task 1 | stop processing: n_tokens = 1063, truncated = 0
+[GIN] 2026/12/27 - 01:29:13 | 200 |   11.54s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot print_timing: id  6 | task 6 | prompt eval time =     564.51 ms /  1022 tokens (    0.55 ms per token,  1810.41 tokens per second)
+slot print_timing: id  6 | task 6 |        eval time =    6089.31 ms /    98 tokens (   62.78 ms per token,    15.93 tokens per second)
+slot print_timing: id  6 | task 6 |       total time =    6653.82 ms /  1120 tokens
+slot print_timing: id  6 | task 6 |    graphs reused =         83
+slot print_timing: id  6 | task 6 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  6 | task 6 | stop processing: n_tokens = 1119, truncated = 0
+[GIN] 2026/12/27 - 01:29:13 | 200 |   11.56s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task -1 |  - checking sim = 0.466 (473/1014) > 0.100
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 104 |  - skipping, is_processing = 1
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task -1 |  - checking sim = 0.466 (473/1014) > 0.100
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.466 (> 0.100 thold), f_keep = 0.445
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1063, total state size = 149.497 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  0 | task -1 | prompt cache save took 67.28 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.445, f_sim = 0.466
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.466
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.466
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.466
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.466
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.466
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.466
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.466
+srv        update:  - cache state: 7 prompts, 1047.326 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv  update_promp: prompt cache update took 67.34 ms
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  0 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  0 | task 118 | processing task, is_child = 0
+slot cache_idle_s: id  6 | task -1 | saving idle slot to prompt cache
+srv   prompt_save:  - saving prompt with length 1119, total state size = 157.373 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  6 | task -1 | prompt cache save took 71.25 ms
+srv        update:  - cache state: 8 prompts, 1204.699 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+slot       select: id  0 | task 118 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 104 |  - skipping, is_processing = 1
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task -1 |  - checking sim = 0.507 (473/933) > 0.100
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  6 | task -1 | selected slot by LCP similarity, f_sim_best = 0.507 (> 0.100 thold), f_keep = 0.423
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1119, total state size = 157.373 MiB (draft: 0.000 MiB)
+srv         alloc:  - prompt is already in the cache, skipping
+srv   find_better:  - looking for better prompt, base f_keep = 0.423, f_sim = 0.507
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.507
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.507
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.507
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.507
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.507
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.507
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.507
+srv   find_better:    - prompt with length    1119, lcp =     473, f_keep = 0.423, f_sim = 0.507
+srv        update:  - cache state: 8 prompts, 1204.699 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+srv  update_promp: prompt cache update took 0.16 ms
+slot launch_slot_: id  6 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  6 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  6 | task 119 | processing task, is_child = 0
+slot   operator(): id  0 | task 118 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 1014
+slot   operator(): id  0 | task 118 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  0 | task 118 | init sampler, took 0.17 ms, tokens: text = 1014, total = 1014
+slot   operator(): id  6 | task 119 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 933
+slot   operator(): id  6 | task 119 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  6 | task 119 | init sampler, took 0.15 ms, tokens: text = 933, total = 933
+slot print_timing: id  2 | task 104 | prompt eval time =     159.54 ms /   529 tokens (    0.30 ms per token,  3315.76 tokens per second)
+slot print_timing: id  2 | task 104 |        eval time =    3946.57 ms /    77 tokens (   51.93 ms per token,    19.26 tokens per second)
+slot print_timing: id  2 | task 104 |       total time =    4106.11 ms /   606 tokens
+slot print_timing: id  2 | task 104 |    graphs reused =        146
+slot print_timing: id  2 | task 104 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  2 | task 104 | stop processing: n_tokens = 1078, truncated = 0
+[GIN] 2026/12/27 - 01:29:15 | 200 |     4.2s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 118 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task -1 |  - checking sim = 0.511 (473/925) > 0.100
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 87 |  - skipping, is_processing = 1
+slot       select: id  6 | task 119 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  2 | task -1 | selected slot by LCP similarity, f_sim_best = 0.511 (> 0.100 thold), f_keep = 0.439
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1078, total state size = 151.607 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  2 | task -1 | prompt cache save took 69.05 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.439, f_sim = 0.511
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.511
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.511
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.511
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.511
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.511
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.511
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.511
+srv   find_better:    - prompt with length    1119, lcp =     473, f_keep = 0.423, f_sim = 0.511
+srv   find_better:    - prompt with length    1078, lcp =     473, f_keep = 0.439, f_sim = 0.511
+srv        update:  - cache state: 9 prompts, 1356.306 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+srv        update:    - prompt 0x170a1cc0:    1078 tokens, checkpoints:  0,   151.607 MiB
+srv  update_promp: prompt cache update took 69.11 ms
+slot launch_slot_: id  2 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  2 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  2 | task 186 | processing task, is_child = 0
+slot   operator(): id  2 | task 186 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 925
+slot   operator(): id  2 | task 186 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  2 | task 186 | init sampler, took 0.18 ms, tokens: text = 925, total = 925
+slot print_timing: id  5 | task 87 | prompt eval time =     130.31 ms /   545 tokens (    0.24 ms per token,  4182.30 tokens per second)
+slot print_timing: id  5 | task 87 |        eval time =    5446.34 ms /    92 tokens (   59.85 ms per token,    16.71 tokens per second)
+slot print_timing: id  5 | task 87 |       total time =    5576.65 ms /   637 tokens
+slot print_timing: id  5 | task 87 |    graphs reused =        146
+slot print_timing: id  5 | task 87 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  5 | task 87 | stop processing: n_tokens = 1109, truncated = 0
+[GIN] 2026/12/27 - 01:29:16 | 200 |    5.67s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 118 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 186 |  - skipping, is_processing = 1
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task -1 |  - checking sim = 0.506 (473/935) > 0.100
+slot       select: id  6 | task 119 |  - skipping, is_processing = 1
+slot       select: id  7 | task 95 |  - skipping, is_processing = 1
+slot       select: id  5 | task -1 | selected slot by LCP similarity, f_sim_best = 0.506 (> 0.100 thold), f_keep = 0.427
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1109, total state size = 155.967 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  5 | task -1 | prompt cache save took 71.01 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.427, f_sim = 0.506
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.506
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.506
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.506
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.506
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.506
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.506
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.506
+srv   find_better:    - prompt with length    1119, lcp =     473, f_keep = 0.423, f_sim = 0.506
+srv   find_better:    - prompt with length    1078, lcp =     473, f_keep = 0.439, f_sim = 0.506
+srv   find_better:    - prompt with length    1109, lcp =     473, f_keep = 0.427, f_sim = 0.506
+srv        update:  - cache state: 10 prompts, 1512.272 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+srv        update:    - prompt 0x170a1cc0:    1078 tokens, checkpoints:  0,   151.607 MiB
+srv        update:    - prompt 0x170ef570:    1109 tokens, checkpoints:  0,   155.967 MiB
+srv  update_promp: prompt cache update took 71.07 ms
+slot launch_slot_: id  5 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  5 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  5 | task 189 | processing task, is_child = 0
+slot   operator(): id  5 | task 189 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 935
+slot   operator(): id  5 | task 189 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  5 | task 189 | init sampler, took 0.17 ms, tokens: text = 935, total = 935
+slot print_timing: id  7 | task 95 | prompt eval time =     111.47 ms /   477 tokens (    0.23 ms per token,  4279.26 tokens per second)
+slot print_timing: id  7 | task 95 |        eval time =    5290.18 ms /    88 tokens (   60.81 ms per token,    16.45 tokens per second)
+slot print_timing: id  7 | task 95 |       total time =    5401.64 ms /   565 tokens
+slot print_timing: id  7 | task 95 |    graphs reused =        146
+slot print_timing: id  7 | task 95 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  7 | task 95 | stop processing: n_tokens = 1038, truncated = 0
+[GIN] 2026/12/27 - 01:29:16 | 200 |    5.49s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 118 |  - skipping, is_processing = 1
+slot       select: id  1 | task 99 |  - skipping, is_processing = 1
+slot       select: id  2 | task 186 |  - skipping, is_processing = 1
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 189 |  - skipping, is_processing = 1
+slot       select: id  6 | task 119 |  - skipping, is_processing = 1
+slot       select: id  7 | task -1 |  - checking sim = 0.497 (473/951) > 0.100
+slot       select: id  7 | task -1 | selected slot by LCP similarity, f_sim_best = 0.497 (> 0.100 thold), f_keep = 0.456
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1038, total state size = 145.982 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  7 | task -1 | prompt cache save took 66.27 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.456, f_sim = 0.497
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.497
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.497
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.497
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.497
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.497
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.497
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.497
+srv   find_better:    - prompt with length    1119, lcp =     473, f_keep = 0.423, f_sim = 0.497
+srv   find_better:    - prompt with length    1078, lcp =     473, f_keep = 0.439, f_sim = 0.497
+srv   find_better:    - prompt with length    1109, lcp =     473, f_keep = 0.427, f_sim = 0.497
+srv   find_better:    - prompt with length    1038, lcp =     473, f_keep = 0.456, f_sim = 0.497
+srv        update:  - cache state: 11 prompts, 1658.254 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+srv        update:    - prompt 0x170a1cc0:    1078 tokens, checkpoints:  0,   151.607 MiB
+srv        update:    - prompt 0x170ef570:    1109 tokens, checkpoints:  0,   155.967 MiB
+srv        update:    - prompt 0x17166ca0:    1038 tokens, checkpoints:  0,   145.982 MiB
+srv  update_promp: prompt cache update took 66.34 ms
+slot launch_slot_: id  7 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  7 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  7 | task 193 | processing task, is_child = 0
+slot   operator(): id  7 | task 193 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 951
+slot   operator(): id  7 | task 193 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  7 | task 193 | init sampler, took 0.17 ms, tokens: text = 951, total = 951
+slot print_timing: id  1 | task 99 | prompt eval time =     229.10 ms /   472 tokens (    0.49 ms per token,  2060.19 tokens per second)
+slot print_timing: id  1 | task 99 |        eval time =    5080.84 ms /    87 tokens (   59.08 ms per token,    16.93 tokens per second)
+slot print_timing: id  1 | task 99 |       total time =    5309.95 ms /   559 tokens
+slot print_timing: id  1 | task 99 |    graphs reused =        146
+slot print_timing: id  1 | task 99 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  1 | task 99 | stop processing: n_tokens = 1031, truncated = 0
+[GIN] 2026/12/27 - 01:29:16 | 200 |    5.49s |       127.0.0.1 | POST     "/api/chat"
+srv  server_strea: conv_id= (empty=1)
+slot       select: id  0 | task 118 |  - skipping, is_processing = 1
+slot       select: id  1 | task -1 |  - checking sim = 0.506 (473/934) > 0.100
+slot       select: id  2 | task 186 |  - skipping, is_processing = 1
+slot       select: id  3 | task 106 |  - skipping, is_processing = 1
+slot       select: id  4 | task 100 |  - skipping, is_processing = 1
+slot       select: id  5 | task 189 |  - skipping, is_processing = 1
+slot       select: id  6 | task 119 |  - skipping, is_processing = 1
+slot       select: id  7 | task 193 |  - skipping, is_processing = 1
+slot       select: id  1 | task -1 | selected slot by LCP similarity, f_sim_best = 0.506 (> 0.100 thold), f_keep = 0.459
+srv  update_promp: updating prompt cache
+srv   prompt_save:  - saving prompt with length 1031, total state size = 144.997 MiB (draft: 0.000 MiB)
+slot  prompt_save: id  1 | task -1 | prompt cache save took 65.68 ms
+srv   find_better:  - looking for better prompt, base f_keep = 0.459, f_sim = 0.506
+srv   find_better:    - prompt with length    1025, lcp =     473, f_keep = 0.461, f_sim = 0.506
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.506
+srv   find_better:    - prompt with length    1094, lcp =     473, f_keep = 0.432, f_sim = 0.506
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.506
+srv   find_better:    - prompt with length    1106, lcp =     473, f_keep = 0.428, f_sim = 0.506
+srv   find_better:    - prompt with length    1034, lcp =     473, f_keep = 0.457, f_sim = 0.506
+srv   find_better:    - prompt with length    1063, lcp =     473, f_keep = 0.445, f_sim = 0.506
+srv   find_better:    - prompt with length    1119, lcp =     473, f_keep = 0.423, f_sim = 0.506
+srv   find_better:    - prompt with length    1078, lcp =     473, f_keep = 0.439, f_sim = 0.506
+srv   find_better:    - prompt with length    1109, lcp =     473, f_keep = 0.427, f_sim = 0.506
+srv   find_better:    - prompt with length    1038, lcp =     473, f_keep = 0.456, f_sim = 0.506
+srv   find_better:    - prompt with length    1031, lcp =     473, f_keep = 0.459, f_sim = 0.506
+srv        update:  - cache state: 12 prompts, 1803.251 MiB (limits: 8192.000 MiB, 16384 tokens, 58249 est)
+srv        update:    - prompt 0x174eed10:    1025 tokens, checkpoints:  0,   144.153 MiB
+srv        update:    - prompt 0x17581150:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6bc0:    1094 tokens, checkpoints:  0,   153.857 MiB
+srv        update:    - prompt 0x134b6f90:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv        update:    - prompt 0x16d36a90:    1106 tokens, checkpoints:  0,   155.545 MiB
+srv        update:    - prompt 0x134bb360:    1034 tokens, checkpoints:  0,   145.419 MiB
+srv        update:    - prompt 0x1716d520:    1063 tokens, checkpoints:  0,   149.497 MiB
+srv        update:    - prompt 0x134b4ca0:    1119 tokens, checkpoints:  0,   157.373 MiB
+srv        update:    - prompt 0x170a1cc0:    1078 tokens, checkpoints:  0,   151.607 MiB
+srv        update:    - prompt 0x170ef570:    1109 tokens, checkpoints:  0,   155.967 MiB
+srv        update:    - prompt 0x17166ca0:    1038 tokens, checkpoints:  0,   145.982 MiB
+srv        update:    - prompt 0x172242a0:    1031 tokens, checkpoints:  0,   144.997 MiB
+srv  update_promp: prompt cache update took 65.76 ms
+slot launch_slot_: id  1 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> greedy 
+slot launch_slot_: id  1 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 20, top_p = 0.800, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+slot launch_slot_: id  1 | task 195 | processing task, is_child = 0
+slot   operator(): id  1 | task 195 | new prompt, n_ctx_slot = 2048, n_keep = 4, task.n_tokens = 934
+slot   operator(): id  1 | task 195 | cached n_tokens = 473, memory_seq_rm [473, end)
+slot init_sampler: id  1 | task 195 | init sampler, took 0.15 ms, tokens: text = 934, total = 934
+slot print_timing: id  4 | task 100 | prompt eval time =     230.57 ms /   476 tokens (    0.48 ms per token,  2064.41 tokens per second)
+slot print_timing: id  4 | task 100 |        eval time =    5557.84 ms /    91 tokens (   61.75 ms per token,    16.19 tokens per second)
+slot print_timing: id  4 | task 100 |       total time =    5788.41 ms /   567 tokens
+slot print_timing: id  4 | task 100 |    graphs reused =        148
+slot print_timing: id  4 | task 100 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  4 | task 100 | stop processing: n_tokens = 1039, truncated = 0
+[GIN] 2026/12/27 - 01:29:17 | 200 |    5.96s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  3 | task 106 | prompt eval time =     153.78 ms /   478 tokens (    0.32 ms per token,  3108.32 tokens per second)
+slot print_timing: id  3 | task 106 |        eval time =    5587.86 ms /    95 tokens (   59.45 ms per token,    16.82 tokens per second)
+slot print_timing: id  3 | task 106 |       total time =    5741.64 ms /   573 tokens
+slot print_timing: id  3 | task 106 |    graphs reused =        148
+slot print_timing: id  3 | task 106 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  3 | task 106 | stop processing: n_tokens = 1045, truncated = 0
+[GIN] 2026/12/27 - 01:29:17 | 200 |    5.83s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  0 | task 118 | prompt eval time =     221.44 ms /   541 tokens (    0.41 ms per token,  2443.07 tokens per second)
+slot print_timing: id  0 | task 118 |        eval time =    4412.74 ms /    85 tokens (   52.53 ms per token,    19.04 tokens per second)
+slot print_timing: id  0 | task 118 |       total time =    4634.18 ms /   626 tokens
+slot print_timing: id  0 | task 118 |    graphs reused =        148
+slot print_timing: id  0 | task 118 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  0 | task 118 | stop processing: n_tokens = 1098, truncated = 0
+[GIN] 2026/12/27 - 01:29:17 | 200 |    4.86s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  6 | task 119 | prompt eval time =     283.63 ms /   460 tokens (    0.62 ms per token,  1621.85 tokens per second)
+slot print_timing: id  6 | task 119 |        eval time =    5017.69 ms /    97 tokens (   52.27 ms per token,    19.13 tokens per second)
+slot print_timing: id  6 | task 119 |       total time =    5301.31 ms /   557 tokens
+slot print_timing: id  6 | task 119 |    graphs reused =        148
+slot print_timing: id  6 | task 119 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  6 | task 119 | stop processing: n_tokens = 1029, truncated = 0
+[GIN] 2026/12/27 - 01:29:18 | 200 |    5.46s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  2 | task 186 | prompt eval time =     119.60 ms /   452 tokens (    0.26 ms per token,  3779.30 tokens per second)
+slot print_timing: id  2 | task 186 |        eval time =    5023.55 ms /    90 tokens (   56.44 ms per token,    17.72 tokens per second)
+slot print_timing: id  2 | task 186 |       total time =    5143.15 ms /   542 tokens
+slot print_timing: id  2 | task 186 |    graphs reused =        148
+slot print_timing: id  2 | task 186 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  2 | task 186 | stop processing: n_tokens = 1014, truncated = 0
+[GIN] 2026/12/27 - 01:29:21 | 200 |    5.24s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  7 | task 193 | prompt eval time =     173.32 ms /   478 tokens (    0.36 ms per token,  2757.92 tokens per second)
+slot print_timing: id  7 | task 193 |        eval time =    4514.18 ms /    87 tokens (   52.49 ms per token,    19.05 tokens per second)
+slot print_timing: id  7 | task 193 |       total time =    4687.50 ms /   565 tokens
+slot print_timing: id  7 | task 193 |    graphs reused =        148
+slot print_timing: id  7 | task 193 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  7 | task 193 | stop processing: n_tokens = 1037, truncated = 0
+[GIN] 2026/12/27 - 01:29:21 | 200 |     4.8s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  5 | task 189 | prompt eval time =     122.97 ms /   462 tokens (    0.27 ms per token,  3757.17 tokens per second)
+slot print_timing: id  5 | task 189 |        eval time =    4926.01 ms /    92 tokens (   54.13 ms per token,    18.47 tokens per second)
+slot print_timing: id  5 | task 189 |       total time =    5048.97 ms /   554 tokens
+slot print_timing: id  5 | task 189 |    graphs reused =        148
+slot print_timing: id  5 | task 189 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  5 | task 189 | stop processing: n_tokens = 1026, truncated = 0
+[GIN] 2026/12/27 - 01:29:21 | 200 |    5.15s |       127.0.0.1 | POST     "/api/chat"
+slot print_timing: id  1 | task 195 | prompt eval time =     118.64 ms /   461 tokens (    0.26 ms per token,  3885.61 tokens per second)
+slot print_timing: id  1 | task 195 |        eval time =    4440.70 ms /    92 tokens (   48.80 ms per token,    20.49 tokens per second)
+slot print_timing: id  1 | task 195 |       total time =    4559.35 ms /   553 tokens
+slot print_timing: id  1 | task 195 |    graphs reused =        150
+slot print_timing: id  1 | task 195 |   graph reallocs =          0    /     0        (same size) / (changed size)
+slot      release: id  1 | task 195 | stop processing: n_tokens = 1025, truncated = 0
+srv  update_slots: all slots are idle
+[GIN] 2026/12/27 - 01:29:21 | 200 |    4.68s |       127.0.0.1 | POST     "/api/chat"

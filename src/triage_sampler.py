@@ -17,6 +17,7 @@ from src.triage_policy import (
     evaluate_policy,
     is_missing,
 )
+from src.uci_csv_cache import cached_file_sha256, load_uci_rows_by_incident
 
 DEFAULT_SEED = 20261216
 
@@ -53,11 +54,7 @@ def _row_to_ticket(row: dict[str, str]) -> dict[str, Any]:
 
 
 def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return cached_file_sha256(path)
 
 
 def _build_routing_table(snapshots: dict[str, dict[str, Any]], excluded_numbers: set[str]) -> dict[str, str]:
@@ -119,10 +116,7 @@ def build_batch(
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    by_incident: dict[str, list[dict[str, str]]] = collections.defaultdict(list)
-    with src_csv.open("r", newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            by_incident[row["number"].strip()].append(row)
+    by_incident = load_uci_rows_by_incident(src_csv, skip_empty_number=False)
 
     # Sort incident numbers and rows deterministically before any RNG use.
     snap_rng = random.Random(seed)

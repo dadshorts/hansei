@@ -42,6 +42,7 @@ from src.handoff_policy import (
     expected_hr_token,
     is_missing,
 )
+from src.uci_csv_cache import cached_file_sha256, load_uci_rows_by_incident
 
 DEFAULT_SEED = 20261216
 EXECUTION_WINDOW_UTC = "2026-12-23T02:00:00Z"
@@ -76,11 +77,7 @@ _ENTITLEMENT_CATALOG: tuple[tuple[str, str, str], ...] = (
 
 
 def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return cached_file_sha256(path)
 
 
 def _det_int(seed_text: str, low: int, high: int) -> int:
@@ -169,12 +166,7 @@ def build_handoff_batch(
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
 
-    by_inc: dict[str, list[dict[str, str]]] = collections.defaultdict(list)
-    with csv_path.open("r", encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f):
-            num = str(row.get("number") or "").strip()
-            if num:
-                by_inc[num].append(row)
+    by_inc = load_uci_rows_by_incident(csv_path, skip_empty_number=True)
 
     pool: list[dict[str, Any]] = []
     all_groups: set[str] = set()

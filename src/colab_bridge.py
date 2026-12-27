@@ -16,10 +16,11 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Iterator, Sequence
 
 WSL_DISTRO = os.environ.get("HANSEI_WSL_DISTRO", "Ubuntu-24.04")
 COLAB_BIN = os.environ.get("HANSEI_WSL_COLAB_BIN", "colab")
@@ -560,12 +561,14 @@ class ColabBridge:
         colab_bin: str = COLAB_BIN,
         command_runner: Callable[..., subprocess.CompletedProcess[str]] | None = None,
         default_lockfile_path: Path | str = DEFAULT_LOCKFILE,
+        fast_wsl_path: bool = False,
     ) -> None:
         self._explicit_allowed_email = allowed_email
         self.wsl_distro = wsl_distro
         self.colab_bin = colab_bin
         self._command_runner = command_runner
         self.default_lockfile_path = Path(default_lockfile_path)
+        self.fast_wsl_path = bool(fast_wsl_path)
 
     def _run_subprocess(
         self, argv: list[str], *, timeout: float | None = 60.0
@@ -615,6 +618,12 @@ class ColabBridge:
         if not raw:
             raise ColabBridgeError("Cannot convert empty Windows path to WSL path")
         normalized = os.path.normpath(raw) if os.path.isabs(raw) else os.path.abspath(raw)
+        if self.fast_wsl_path:
+            drive_match = re.match(r"^([A-Za-z]):[\\/](.*)$", normalized)
+            if drive_match:
+                drive = drive_match.group(1).lower()
+                rest = drive_match.group(2).replace("\\", "/")
+                return f"/mnt/{drive}/{rest}" if rest else f"/mnt/{drive}"
         argv = self._wsl_argv("wslpath", "-u", normalized)
         try:
             proc = self._run_subprocess(argv, timeout=timeout)
@@ -1212,6 +1221,73 @@ class ColabSession:
                 stderr=proc.stderr,
             )
         return dst
+
+    def upload_bundle(
+        self,
+        files: Sequence[tuple[Path | str, str]],
+        remote_tar_path: str,
+        *,
+        timeout_sec: float = 120.0,
+    ) -> None:
+        """Pack multiple local files into one tar.gz archive and upload in a single call."""
+        _validate_remote_path(remote_tar_path)
+        with tempfile.TemporaryDirectory(prefix="hansei_upload_bundle_") as tmpdir:
+            tar_path = Path(tmpdir) / "bundle.tar.gz"
+            with tarfile.open(tar_path, "w:gz") as tf:
+                for local_file, arcname in files:
+                    src = Path(local_file)
+                    if not src.is_file():
+                        raise ColabBridgeError(f"Local bundle upload file does not exist: {src}")
+                    raw_arc = str(arcname)
+                    if (
+                        not raw_arc.strip()
+                        or raw_arc.startswith(("/", "\\"))
+                        or Path(raw_arc).is_absolute()
+                        or re.match(r"^[A-Za-z]:", raw_arc)
+                    ):
+                        raise ColabBridgeError(f"Invalid absolute or empty archive member name: {arcname!r}")
+                    clean_arc = raw_arc.replace("\\", "/")
+                    if ".." in Path(clean_arc).parts:
+                        raise ColabBridgeError(f"Invalid archive member name: {arcname!r}")
+                    tf.add(src, arcname=clean_arc)
+            self.upload(tar_path, remote_tar_path, timeout_sec=timeout_sec)
+
+    def download_bundle(
+        self,
+        remote_tar_path: str,
+        local_out_dir: Path | str,
+        *,
+        timeout_sec: float = 120.0,
+    ) -> list[Path]:
+        """Download one remote tar.gz archive and safely extract all files into ``local_out_dir``."""
+        _validate_remote_path(remote_tar_path)
+        out_dir = Path(local_out_dir).resolve()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        extracted: list[Path] = []
+        with tempfile.TemporaryDirectory(prefix="hansei_download_bundle_") as tmpdir:
+            tar_path = Path(tmpdir) / "out_bundle.tar.gz"
+            self.download(remote_tar_path, tar_path, timeout_sec=timeout_sec)
+            with tarfile.open(tar_path, "r:gz") as tf:
+                for member in tf.getmembers():
+                    if not member.isfile():
+                        continue
+                    rel = Path(member.name)
+                    if rel.is_absolute() or ".." in rel.parts:
+                        raise RemoteExecutionError(
+                            f"Rejected unsafe archive member path in download bundle: {member.name!r}"
+                        )
+                    target = (out_dir / rel).resolve()
+                    if out_dir not in target.parents and target != out_dir:
+                        raise RemoteExecutionError(
+                            f"Archive member escapes target directory: {member.name!r}"
+                        )
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    src_f = tf.extractfile(member)
+                    if src_f is not None:
+                        with src_f:
+                            target.write_bytes(src_f.read())
+                        extracted.append(target)
+        return extracted
 
     def exec_file(
         self,

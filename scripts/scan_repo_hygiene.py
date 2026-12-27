@@ -157,6 +157,27 @@ def _is_authored_file(rel_posix: str) -> bool:
     return False
 
 
+# Literal anchors that MUST appear in a line (case-folded when icase=True) for the
+# corresponding regex rule to have any mathematical chance of matching.
+_RULE_LITERAL_ANCHORS: dict[str, tuple[str, bool]] = {
+    "os_username": ("bo" + "nja", True),
+    "personal_email_fragment": ("bo" + "njarney", True),
+    "real_full_name": ("bar" + "ney", True),
+    "real_surname": ("bar" + "ney", True),
+    "non_example_email": ("@", False),
+    "win_user_path": ("users\\", True),
+    "linux_home_path": ("/" + "ho" + "me/", False),
+    "colab_proxy_token": ("colab-runtime-proxy" + "-token=", True),
+    "github_oauth_token": ("gh" + "o_", False),
+    "github_pat_token": ("gh" + "p_", False),
+    "google_api_key": ("AI" + "za", False),
+    "openai_proj_key": ("sk-" + "proj-", False),
+    "openai_legacy_key": ("sk-", False),
+    "aws_access_key": ("AK" + "IA", False),
+    "real_first_name_authored": ("jo" + "n", True),
+}
+
+
 def _scan_text_lines(
     source: str,
     rel_posix: str,
@@ -166,9 +187,32 @@ def _scan_text_lines(
 ) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     rules = _GENERAL_RULES + (_AUTHORED_ONLY_RULES if include_authored_rules else ())
+    has_exemptions = (
+        rel_posix in _FILE_SCOPED_REGEX_LINE_PREFIXES or rel_posix in _FILE_SCOPED_LITERALS
+    )
+    active_rules: list[tuple[str, re.Pattern[str], str, bool]] = []
+    full_text = "\n".join(lines)
+    full_lower = full_text.lower()
+    for rule_name, pattern in rules:
+        anchor, icase = _RULE_LITERAL_ANCHORS[rule_name]
+        haystack = full_lower if icase else full_text
+        if anchor in haystack:
+            active_rules.append((rule_name, pattern, anchor, icase))
+    if not active_rules:
+        return findings
+
     for lineno, line in enumerate(lines, start=1):
-        scannable_line = _apply_file_scoped_exemptions(rel_posix, line)
-        for rule_name, pattern in rules:
+        scannable_line = _apply_file_scoped_exemptions(rel_posix, line) if has_exemptions else line
+        line_lower: str | None = None
+        for rule_name, pattern, anchor, icase in active_rules:
+            if icase:
+                if line_lower is None:
+                    line_lower = scannable_line.lower()
+                if anchor not in line_lower:
+                    continue
+            else:
+                if anchor not in scannable_line:
+                    continue
             if pattern.search(scannable_line):
                 findings.append(
                     {

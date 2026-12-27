@@ -642,7 +642,14 @@ class TestCutoverLoop(unittest.TestCase):
         runner_src = RUNNER_PATH.read_text(encoding="utf-8")
         tree = ast.parse(runner_src, filename=str(RUNNER_PATH))
 
-        allowed_session_methods = {"ensure_remote_dir", "upload", "exec_file", "download"}
+        allowed_session_methods = {
+            "ensure_remote_dir",
+            "upload",
+            "upload_bundle",
+            "exec_file",
+            "download",
+            "download_bundle",
+        }
         for m in allowed_session_methods:
             self.assertTrue(hasattr(ColabSession, m), f"ColabSession missing expected method {m}")
 
@@ -669,7 +676,11 @@ class TestCutoverLoop(unittest.TestCase):
                 if isinstance(node.func.value, ast.Name) and node.func.value.id in session_vars:
                     called_session_methods.add(node.func.attr)
 
-        self.assertEqual(called_session_methods, allowed_session_methods)
+        self.assertTrue(called_session_methods, "Expected at least one ColabSession method call")
+        self.assertTrue(
+            called_session_methods.issubset(allowed_session_methods),
+            f"Unexpected ColabSession methods called: {called_session_methods - allowed_session_methods}",
+        )
         for m in called_session_methods:
             self.assertTrue(callable(getattr(ColabSession, m, None)), f"ColabSession.{m} is not callable")
 

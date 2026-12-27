@@ -1,0 +1,27 @@
+{
+  "allowed_email": "<redacted-email>",
+  "auth_provider": "oauth2",
+  "duration_sec": 43.143,
+  "error": null,
+  "gpu": "L4",
+  "gpu_name": "NVIDIA L4",
+  "gpu_vram_mb": 23034,
+  "idle_timeout_sec": 900,
+  "kept_warm": true,
+  "reused_session": true,
+  "session_name": "hansei-sp-l4",
+  "started_at_utc": "2026-12-27T01:29:41.190675+00:00",
+  "status": "kept_warm",
+  "stopped_at_utc": null,
+  "usage_after": {
+    "active_assignments": 1,
+    "balance_cu": 1049.13,
+    "usage_rate_per_hr": 2.73
+  },
+  "usage_before": {
+    "active_assignments": 1,
+    "balance_cu": 1049.13,
+    "usage_rate_per_hr": 2.73
+  },
+  "verified_zero_active": false
+}

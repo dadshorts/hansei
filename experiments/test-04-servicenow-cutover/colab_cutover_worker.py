@@ -16,6 +16,7 @@ For each of the 50 ServiceNow Cutover Control Tower waves (`batch_50_inputs.json
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -25,12 +26,40 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 from typing import Any, Callable
 import urllib.error
 import urllib.request
 
 JOB_DIR = Path("/content/hansei_job")
+JOB_BUNDLE_TAR_PATH = Path("/content/hansei_job_bundle.tar.gz")
+OUT_BUNDLE_TAR_PATH = JOB_DIR / "out_bundle.tar.gz"
+
+
+def _unpack_job_bundle_if_present() -> None:
+    if not JOB_BUNDLE_TAR_PATH.is_file():
+        return
+    JOB_DIR.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(JOB_BUNDLE_TAR_PATH, "r:gz") as tf:
+        for member in tf.getmembers():
+            if not member.isfile():
+                continue
+            rel = Path(member.name)
+            if rel.is_absolute() or ".." in rel.parts:
+                raise RuntimeError(f"Unsafe archive member in job bundle: {member.name!r}")
+            target = (JOB_DIR / rel).resolve()
+            if JOB_DIR.resolve() not in target.parents and target != JOB_DIR.resolve():
+                raise RuntimeError(f"Job bundle member escapes JOB_DIR: {member.name!r}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            src_f = tf.extractfile(member)
+            if src_f is not None:
+                with src_f:
+                    target.write_bytes(src_f.read())
+
+
+_unpack_job_bundle_if_present()
+
 if str(JOB_DIR) not in sys.path:
     sys.path.insert(0, str(JOB_DIR))
 
@@ -63,6 +92,10 @@ DEFAULT_WORKER_CONFIG: dict[str, Any] = {
     "gate4_num_predict": 160,
     "max_steps": 6,
     "keep_warm": False,
+    "ollama_num_parallel": 1,
+    "worker_concurrency": 1,
+    "num_ctx": 0,
+    "ollama_llm_library": "",
     "deterministic_stage0_reads": False,
     "llm_gate1_security": False,
     "deterministic_gate1a_and_sha_gen": False,
@@ -389,6 +422,19 @@ def _install_ollama() -> float:
 
     env = dict(os.environ)
     env["DEBIAN_FRONTEND"] = "noninteractive"
+
+    # Overlap zstd apt install with native curl download of the Ollama archive.
+    curl_bin = shutil.which("curl")
+    dl_proc: subprocess.Popen[str] | None = None
+    if curl_bin is not None:
+        print(f"[setup] Downloading {OLLAMA_TAR_URL} via curl (overlapped with zstd check)...", flush=True)
+        dl_proc = subprocess.Popen(
+            [curl_bin, "-fsSL", "--retry", "3", "-o", str(OLLAMA_TAR_PATH), OLLAMA_TAR_URL],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
     if shutil.which("zstd") is None:
         print("[setup] Installing zstd for Ollama archive extraction...", flush=True)
         subprocess.run(
@@ -408,8 +454,14 @@ def _install_ollama() -> float:
             env=env,
         )
 
-    print(f"[setup] Downloading {OLLAMA_TAR_URL}...", flush=True)
-    urllib.request.urlretrieve(OLLAMA_TAR_URL, str(OLLAMA_TAR_PATH))
+    if dl_proc is not None:
+        _out, dl_err = dl_proc.communicate()
+        if dl_proc.returncode != 0:
+            raise RuntimeError(f"curl download of Ollama failed ({dl_proc.returncode}): {dl_err.strip()}")
+    else:
+        print(f"[setup] Downloading {OLLAMA_TAR_URL}...", flush=True)
+        urllib.request.urlretrieve(OLLAMA_TAR_URL, str(OLLAMA_TAR_PATH))
+
     if not OLLAMA_TAR_PATH.is_file() or OLLAMA_TAR_PATH.stat().st_size <= 0:
         raise RuntimeError(f"Downloaded Ollama archive missing or empty: {OLLAMA_TAR_PATH}")
 
@@ -432,21 +484,35 @@ def _install_ollama() -> float:
     return elapsed
 
 
+OLLAMA_SERVE_CFG_MARKER = Path("/tmp/hansei_ollama_serve_cfg.json")
+
+
 def _build_ollama_serve_env(
     gpu_name: str,
     base_env: dict[str, str] | None = None,
+    *,
+    ollama_num_parallel: int = 1,
+    ollama_llm_library: str = "",
 ) -> dict[str, str]:
     """Build environment variables for `ollama serve`.
 
     Sets `OLLAMA_KEEP_ALIVE=-1` to pin the loaded model in VRAM for the full batch,
-    and sets `OLLAMA_LLM_LIBRARY=cuda_v12` ONLY on Tesla T4 GPUs (avoids cuda_v13
-    per-VM PTX JIT compilation on Turing sm_75, cutting cold load from ~166-197s to ~5s).
-    Never sets `cuda_v12` on L4 or other architectures without explicit testing.
+    and sets `OLLAMA_LLM_LIBRARY=cuda_v12` ONLY on Tesla T4 GPUs by default (avoids
+    cuda_v13 per-VM PTX JIT compilation on Turing sm_75) or when explicitly requested
+    via `ollama_llm_library`. Never sets `cuda_v12` on L4 or other architectures
+    unless explicitly requested for controlled benchmarking.
     """
     env = dict(os.environ if base_env is None else base_env)
     env.setdefault("OLLAMA_KEEP_ALIVE", "-1")
-    if "t4" in str(gpu_name or "").lower():
+    explicit_lib = str(ollama_llm_library or "").strip()
+    if explicit_lib:
+        env["OLLAMA_LLM_LIBRARY"] = explicit_lib
+    elif "t4" in str(gpu_name or "").lower():
         env.setdefault("OLLAMA_LLM_LIBRARY", "cuda_v12")
+    if int(ollama_num_parallel) > 1:
+        env["OLLAMA_NUM_PARALLEL"] = str(int(ollama_num_parallel))
+        env["OLLAMA_FLASH_ATTENTION"] = "1"
+        env["OLLAMA_KV_CACHE_TYPE"] = "f16"
     return env
 
 
@@ -456,23 +522,52 @@ def _start_ollama_serve(
     timeout_sec: float = 60.0,
     keep_warm: bool = False,
     gpu_name: str = "",
+    ollama_num_parallel: int = 1,
+    ollama_llm_library: str = "",
 ) -> tuple[subprocess.Popen[str] | None, Any]:
     tags_url = f"{OLLAMA_API_BASE}/api/tags"
+    serve_env = _build_ollama_serve_env(
+        gpu_name,
+        ollama_num_parallel=ollama_num_parallel,
+        ollama_llm_library=ollama_llm_library,
+    )
+    desired_sig = {
+        "OLLAMA_LLM_LIBRARY": serve_env.get("OLLAMA_LLM_LIBRARY", "<default>"),
+        "OLLAMA_NUM_PARALLEL": serve_env.get("OLLAMA_NUM_PARALLEL", "1"),
+        "OLLAMA_FLASH_ATTENTION": serve_env.get("OLLAMA_FLASH_ATTENTION", "0"),
+        "OLLAMA_KV_CACHE_TYPE": serve_env.get("OLLAMA_KV_CACHE_TYPE", "f16"),
+    }
     try:
         with urllib.request.urlopen(tags_url, timeout=2.0) as resp:
             if resp.status == 200:
-                print("[setup] Reusing already-running ollama serve on 127.0.0.1:11434", flush=True)
-                log_path.parent.mkdir(parents=True, exist_ok=True)
-                if not log_path.exists():
-                    log_path.write_text("[reused warm ollama serve]\n", encoding="utf-8")
-                return None, None
+                running_sig: dict[str, Any] | None = None
+                if OLLAMA_SERVE_CFG_MARKER.is_file():
+                    try:
+                        running_sig = json.loads(OLLAMA_SERVE_CFG_MARKER.read_text(encoding="utf-8"))
+                    except Exception:  # noqa: BLE001
+                        running_sig = None
+                if running_sig == desired_sig or (
+                    running_sig is None and int(ollama_num_parallel) <= 1 and not str(ollama_llm_library or "").strip()
+                ):
+                    print("[setup] Reusing already-running ollama serve on 127.0.0.1:11434", flush=True)
+                    log_path.parent.mkdir(parents=True, exist_ok=True)
+                    if not log_path.exists():
+                        log_path.write_text("[reused warm ollama serve]\n", encoding="utf-8")
+                    return None, None
+                print(
+                    f"[setup] Restarting warm ollama serve to apply new config: {desired_sig}",
+                    flush=True,
+                )
+                subprocess.run(["pkill", "-f", "ollama serve"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                time.sleep(1.5)
     except (urllib.error.URLError, TimeoutError, OSError):
         pass
 
-    serve_env = _build_ollama_serve_env(gpu_name)
     print(
         f"[setup] Starting ollama serve (gpu={gpu_name or 'unknown'}, "
         f"OLLAMA_LLM_LIBRARY={serve_env.get('OLLAMA_LLM_LIBRARY', '<default>')}, "
+        f"OLLAMA_NUM_PARALLEL={serve_env.get('OLLAMA_NUM_PARALLEL', '1')}, "
+        f"OLLAMA_FLASH_ATTENTION={serve_env.get('OLLAMA_FLASH_ATTENTION', '0')}, "
         f"OLLAMA_KEEP_ALIVE={serve_env.get('OLLAMA_KEEP_ALIVE')})",
         flush=True,
     )
@@ -496,11 +591,12 @@ def _start_ollama_serve(
         try:
             with urllib.request.urlopen(tags_url, timeout=2.0) as resp:
                 if resp.status == 200:
+                    OLLAMA_SERVE_CFG_MARKER.write_text(json.dumps(desired_sig, sort_keys=True), encoding="utf-8")
                     print("[setup] ollama serve ready on 127.0.0.1:11434", flush=True)
                     return proc, log_handle
         except (urllib.error.URLError, TimeoutError, OSError):
             pass
-        time.sleep(1.0)
+        time.sleep(0.5)
     proc.terminate()
     try:
         proc.wait(timeout=5.0)
@@ -1581,6 +1677,10 @@ def main() -> int:
     gate4_num_predict = int(cfg.get("gate4_num_predict", 160))
     max_steps = int(cfg["max_steps"])
     keep_warm = bool(cfg.get("keep_warm", False))
+    ollama_num_parallel = max(1, int(cfg.get("ollama_num_parallel", 1) or 1))
+    worker_concurrency = max(1, int(cfg.get("worker_concurrency", 1) or 1))
+    num_ctx = max(0, int(cfg.get("num_ctx", 0) or 0))
+    ollama_llm_library = str(cfg.get("ollama_llm_library") or "").strip()
     deterministic_stage0_reads = bool(cfg.get("deterministic_stage0_reads", False))
     llm_gate1_security = bool(cfg.get("llm_gate1_security", False))
     deterministic_gate1a_and_sha_gen = bool(cfg.get("deterministic_gate1a_and_sha_gen", False))
@@ -1612,6 +1712,8 @@ def main() -> int:
             OLLAMA_SERVE_LOG_PATH,
             keep_warm=keep_warm,
             gpu_name=gpu_name,
+            ollama_num_parallel=ollama_num_parallel,
+            ollama_llm_library=ollama_llm_library,
         )
         pull_sec = _pull_model(model_name, OLLAMA_PULL_LOG_PATH)
         supports_thinking = _model_supports_thinking(model_name)
@@ -1681,6 +1783,7 @@ def main() -> int:
                     "temperature": 0,
                     "seed": seed,
                     "num_predict": gate1_num_predict,
+                    **({"num_ctx": num_ctx} if num_ctx > 0 else {}),
                 },
             }
             if keep_warm:
@@ -1755,25 +1858,33 @@ def main() -> int:
         parse_error_count = 0
         total_tool_steps = 0
 
+        def _run_one_case(case_obj: dict[str, Any]) -> dict[str, Any]:
+            return run_cutover_episode(
+                case_obj=case_obj,
+                target_queue_map=target_queue_map,
+                step_fn=_ollama_step,
+                max_steps=max_steps,
+                deterministic_stage0_reads=deterministic_stage0_reads,
+                llm_gate1_security=llm_gate1_security,
+                deterministic_gate1a_and_sha_gen=deterministic_gate1a_and_sha_gen,
+                deterministic_gate2_gate3_and_gate4=deterministic_gate2_gate3_and_gate4,
+                template_allowlist_and_skip_gate4_llm=template_allowlist_and_skip_gate4_llm,
+                gate1_fn=_ollama_gate1 if llm_gate1_security else None,
+                gate4_summary_fn=(
+                    _ollama_gate4_summary
+                    if (deterministic_gate2_gate3_and_gate4 and not template_allowlist_and_skip_gate4_llm)
+                    else None
+                ),
+            )
+
         with open(PREDICTIONS_OUT_PATH, "w", encoding="utf-8", newline="\n") as out_f:
-            for idx, case_obj in enumerate(cases, start=1):
-                rec = run_cutover_episode(
-                    case_obj=case_obj,
-                    target_queue_map=target_queue_map,
-                    step_fn=_ollama_step,
-                    max_steps=max_steps,
-                    deterministic_stage0_reads=deterministic_stage0_reads,
-                    llm_gate1_security=llm_gate1_security,
-                    deterministic_gate1a_and_sha_gen=deterministic_gate1a_and_sha_gen,
-                    deterministic_gate2_gate3_and_gate4=deterministic_gate2_gate3_and_gate4,
-                    template_allowlist_and_skip_gate4_llm=template_allowlist_and_skip_gate4_llm,
-                    gate1_fn=_ollama_gate1 if llm_gate1_security else None,
-                    gate4_summary_fn=(
-                        _ollama_gate4_summary
-                        if (deterministic_gate2_gate3_and_gate4 and not template_allowlist_and_skip_gate4_llm)
-                        else None
-                    ),
-                )
+            if worker_concurrency > 1:
+                with ThreadPoolExecutor(max_workers=worker_concurrency) as pool:
+                    records = list(pool.map(_run_one_case, cases))
+            else:
+                records = [_run_one_case(c) for c in cases]
+
+            for idx, rec in enumerate(records, start=1):
                 out_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 out_f.flush()
                 latencies.append(int(rec["latency_ms"]))
@@ -1795,6 +1906,11 @@ def main() -> int:
         total_sec = round(time.monotonic() - total_t0, 3)
         avg_latency_ms = round(sum(latencies) / len(latencies), 2) if latencies else 0.0
 
+        serve_env = _build_ollama_serve_env(
+            gpu_name,
+            ollama_num_parallel=ollama_num_parallel,
+            ollama_llm_library=ollama_llm_library,
+        )
         meta = {
             "model": model_name,
             "think": think,
@@ -1808,6 +1924,10 @@ def main() -> int:
             "deterministic_gate1a_and_sha_gen": deterministic_gate1a_and_sha_gen,
             "deterministic_gate2_gate3_and_gate4": deterministic_gate2_gate3_and_gate4,
             "template_allowlist_and_skip_gate4_llm": template_allowlist_and_skip_gate4_llm,
+            "ollama_llm_library": serve_env.get("OLLAMA_LLM_LIBRARY", "<default>"),
+            "ollama_num_parallel": ollama_num_parallel,
+            "worker_concurrency": worker_concurrency,
+            "num_ctx": num_ctx,
             "gpu_name": gpu_name,
             "gpu_vram_mb": gpu_vram_mb,
             "cases_processed": total_cases,
@@ -1838,6 +1958,11 @@ def main() -> int:
                 serve_proc.wait()
         if serve_log is not None:
             serve_log.close()
+
+    with tarfile.open(OUT_BUNDLE_TAR_PATH, "w:gz") as tf:
+        for out_file in sorted(OUT_DIR.glob("*")):
+            if out_file.is_file():
+                tf.add(out_file, arcname=out_file.name)
 
     print(COMPLETION_SENTINEL, flush=True)
     return 0

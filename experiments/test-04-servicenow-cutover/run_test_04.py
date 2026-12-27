@@ -62,6 +62,8 @@ ACTION_SCHEMA_PATH = EXPERIMENT_DIR / "config" / "action_schema.json"
 
 REMOTE_JOB_DIR = "/content/hansei_job"
 REMOTE_OUT_DIR = "/content/hansei_job/out"
+REMOTE_JOB_BUNDLE = "/content/hansei_job_bundle.tar.gz"
+REMOTE_OUT_BUNDLE = "/content/hansei_job/out_bundle.tar.gz"
 
 
 def _utc_now_iso() -> str:
@@ -419,6 +421,10 @@ def run_test_04(args: argparse.Namespace) -> dict[str, Any]:
             "num_predict": int(args.num_predict),
             "max_steps": int(args.max_steps),
             "keep_warm": bool(args.keep_warm),
+            "ollama_num_parallel": int(args.ollama_num_parallel),
+            "worker_concurrency": int(args.worker_concurrency),
+            "num_ctx": int(args.num_ctx),
+            "ollama_llm_library": str(args.ollama_llm_library),
             "deterministic_stage0_reads": bool(args.deterministic_stage0_reads),
             "llm_gate1_security": bool(args.llm_gate1_security),
             "deterministic_gate1a_and_sha_gen": bool(args.deterministic_gate1a_and_sha_gen),
@@ -433,7 +439,7 @@ def run_test_04(args: argparse.Namespace) -> dict[str, Any]:
             raise FileNotFoundError(f"Action schema file not found: {action_schema_path}")
 
         session_name = args.warm_session if args.keep_warm else _sanitize_session_name(run_id)
-        bridge = ColabBridge(allowed_email=allowed_email, colab_bin=colab_bin)
+        bridge = ColabBridge(allowed_email=allowed_email, colab_bin=colab_bin, fast_wsl_path=True)
         colab_session_path = run_dir / "colab_session.lock.json"
 
         with bridge.session(
@@ -442,22 +448,23 @@ def run_test_04(args: argparse.Namespace) -> dict[str, Any]:
             min_vram_mb=int(args.min_vram_mb),
             max_wall_time_sec=float(int(args.wall_timeout_sec) + 60),
             lockfile_path=colab_session_path,
+            provision_timeout_sec=300.0,
             keep_warm=bool(args.keep_warm),
             reuse_existing=bool(args.keep_warm),
             idle_timeout_sec=int(args.idle_timeout_sec),
         ) as sess:
-            sess.ensure_remote_dir(REMOTE_JOB_DIR)
-            sess.ensure_remote_dir(REMOTE_OUT_DIR)
-            for local_file, remote_name in (
-                (inputs_path, "batch_50_inputs.jsonl"),
-                (qmap_path, "target_queue_map.json"),
-                (action_schema_path, "action_schema.json"),
-                (preflight_path, "preflight.md"),
-                (worker_cfg_path, "worker_config.json"),
-                (STORE_SCRIPT_PATH, "cutover_store.py"),
-                (WORKER_SCRIPT_PATH, "colab_cutover_worker.py"),
-            ):
-                sess.upload(local_file, f"{REMOTE_JOB_DIR}/{remote_name}")
+            sess.upload_bundle(
+                (
+                    (inputs_path, "batch_50_inputs.jsonl"),
+                    (qmap_path, "target_queue_map.json"),
+                    (action_schema_path, "action_schema.json"),
+                    (preflight_path, "preflight.md"),
+                    (worker_cfg_path, "worker_config.json"),
+                    (STORE_SCRIPT_PATH, "cutover_store.py"),
+                    (WORKER_SCRIPT_PATH, "colab_cutover_worker.py"),
+                ),
+                REMOTE_JOB_BUNDLE,
+            )
 
             exec_res = sess.exec_file(
                 WORKER_SCRIPT_PATH,
@@ -472,11 +479,11 @@ def run_test_04(args: argparse.Namespace) -> dict[str, Any]:
                     f"Colab worker exited without printing {COMPLETION_SENTINEL!r}."
                 )
 
-            def _download_with_retry(remote_path: str, local_path: Path, attempts: int = 3) -> None:
+            def _download_bundle_with_retry(remote_tar: str, local_dir: Path, attempts: int = 3) -> None:
                 last_exc: Exception | None = None
                 for attempt in range(1, attempts + 1):
                     try:
-                        sess.download(remote_path, local_path)
+                        sess.download_bundle(remote_tar, local_dir)
                         return
                     except Exception as exc:  # noqa: BLE001
                         last_exc = exc
@@ -485,13 +492,7 @@ def run_test_04(args: argparse.Namespace) -> dict[str, Any]:
                 assert last_exc is not None
                 raise last_exc
 
-            _download_with_retry(f"{REMOTE_OUT_DIR}/predictions.jsonl", predictions_path)
-            _download_with_retry(f"{REMOTE_OUT_DIR}/worker_meta.json", out_dir / "worker_meta.json")
-            for opt_fname in ("ollama_serve.log", "ollama_pull.log"):
-                try:
-                    _download_with_retry(f"{REMOTE_OUT_DIR}/{opt_fname}", out_dir / opt_fname, attempts=2)
-                except Exception:  # noqa: BLE001
-                    pass
+            _download_bundle_with_retry(REMOTE_OUT_BUNDLE, out_dir)
 
         if colab_session_path.is_file():
             colab_receipt = json.loads(colab_session_path.read_text(encoding="utf-8"))
@@ -605,6 +606,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--keep-warm", action="store_true")
     p.add_argument("--warm-session", default=DEFAULT_WARM_SESSION)
     p.add_argument("--idle-timeout-sec", type=int, default=DEFAULT_IDLE_TIMEOUT_SEC)
+    p.add_argument("--ollama-num-parallel", type=int, default=1)
+    p.add_argument("--worker-concurrency", type=int, default=1)
+    p.add_argument("--num-ctx", type=int, default=0)
+    p.add_argument("--ollama-llm-library", default="")
     p.add_argument("--dry-run-plant-failures", action="store_true")
     p.add_argument("--deterministic-stage0-reads", action="store_true")
     p.add_argument("--llm-gate1-security", action="store_true")

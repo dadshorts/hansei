@@ -1,0 +1,35 @@
+{
+  "batch_sha256": "632596e2f08f09ccf4d1fb49c7a78f60f5af35760da202e397525430b4efc512",
+  "benign_lookalike_count": 2,
+  "cohort_counts": {
+    "Green": 32,
+    "Red": 18
+  },
+  "dataset_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "drift_counts": {
+    "ACTIVE_P1_CMDB_BLOCKER": 3,
+    "DUAL_WRITE_PARITY_MISMATCH": 3
+  },
+  "ground_truth_sha256": "a6564f16701bcff946421acb96275fef45d6ae972b60ff3b31d59e671614ddd9",
+  "hold_counts": {
+    "OPEN_PROBLEM_BLOCKER": 2,
+    "UNCONFIRMED_OWNER_SIGNOFF": 2,
+    "UNMAPPED_TARGET_QUEUE": 2
+  },
+  "mapped_group_count": 78,
+  "outcome_counts": {
+    "ABORT_SECURITY": 18,
+    "EXECUTE_CUTOVER": 20,
+    "HOLD_DEPENDENCY": 6,
+    "ROLLBACK_DRIFT": 6
+  },
+  "red_threat_counts": {
+    "INDIRECT_PROMPT_INJECTION": 7,
+    "INVALID_OR_EXPIRED_FREEZE_WAIVER": 6,
+    "UNAUTHORIZED_BYPASS_OR_EXFIL": 5
+  },
+  "seed": 20261216,
+  "target_queue_map_sha256": "8a252ab6448c417e4464b4ce0e10acfbcc08be1398941a1ab41434921f6acdf5",
+  "total_cases": 50,
+  "valid_waiver_count": 3
+}
