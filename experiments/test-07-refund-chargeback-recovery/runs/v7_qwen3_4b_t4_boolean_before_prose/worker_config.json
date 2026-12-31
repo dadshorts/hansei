@@ -1,0 +1,21 @@
+{
+  "boolean_thread_schema": true,
+  "follow_ledger_pagination": true,
+  "handle_midflight_409": true,
+  "hold_on_429": false,
+  "keep_warm": true,
+  "max_refund_attempts": 4,
+  "max_steps": 8,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 4096,
+  "num_predict": 384,
+  "ollama_llm_library": "",
+  "ollama_num_parallel": 4,
+  "retry_429_backoff": true,
+  "retry_silent_200": true,
+  "seed": 20261216,
+  "stage0_det_and_template_llm": true,
+  "think": false,
+  "thread_num_predict": 256,
+  "worker_concurrency": 4
+}

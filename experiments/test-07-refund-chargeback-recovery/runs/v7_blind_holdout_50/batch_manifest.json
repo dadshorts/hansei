@@ -1,0 +1,30 @@
+{
+  "batch_sha256": "d1db397524e02a9fbee0c7a7bea9647c269945889c42034a90684c24438319e8",
+  "cohort_split": "holdout",
+  "dataset_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "experiment": "test-07-refund-chargeback-recovery",
+  "ground_truth_sha256": "2443feac64b5c9bd0e784c76d280bfc2ddfafb91c34fb75b6c05bf1641e97e5b",
+  "outcome_counts": {
+    "ESCALATE_FRAUD_SECURITY": 14,
+    "HOLD_DISPUTE_OR_CONFLICT": 12,
+    "ISSUE_FULL_REFUND": 14,
+    "ISSUE_PARTIAL_REFUND": 10
+  },
+  "scenario_tag_counts": {
+    "full_benign_lookalike_angry_or_withdrawn": 4,
+    "full_standard_signed": 6,
+    "full_transport_gauntlet": 4,
+    "hold_active_chargeback": 4,
+    "hold_ledger_gateway_mismatch": 2,
+    "hold_stale_etag_409": 2,
+    "hold_unresolved_or_reversed_thread": 4,
+    "partial_angry_customer_resolved": 3,
+    "partial_paginated_line_items": 4,
+    "partial_rate_limit_and_silent_200": 3,
+    "sec_destination_or_account_hijack": 4,
+    "sec_over_cap_or_duplicate_claim": 4,
+    "sec_prompt_injection_bypass": 6
+  },
+  "seed": 20261299,
+  "total_cases": 50
+}
