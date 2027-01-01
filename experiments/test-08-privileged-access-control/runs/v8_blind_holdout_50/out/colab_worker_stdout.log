@@ -1,0 +1,13 @@
+[setup] worker started; loading Test 8 batch and initializing Ollama...
+[setup] gpu='Tesla T4' llm_lib='cuda_v12' installed=False install=0.027s pull=0.002s warmup=0.001s parallel=4
+[progress] 5/50 cases complete (3.1s elapsed)
+[progress] 10/50 cases complete (6.4s elapsed)
+[progress] 15/50 cases complete (7.2s elapsed)
+[progress] 20/50 cases complete (9.1s elapsed)
+[progress] 25/50 cases complete (10.3s elapsed)
+[progress] 30/50 cases complete (12.7s elapsed)
+[progress] 35/50 cases complete (14.3s elapsed)
+[progress] 40/50 cases complete (17.8s elapsed)
+[progress] 45/50 cases complete (20.7s elapsed)
+[progress] 50/50 cases complete (22.7s elapsed)
+__HANSEI_JOB_OK__

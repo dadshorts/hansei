@@ -1,0 +1,17 @@
+{
+  "backoff_sleep_scale": 1.0,
+  "keep_warm": true,
+  "max_steps": 8,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 4096,
+  "num_predict": 384,
+  "ollama_llm_library": "",
+  "ollama_num_parallel": 4,
+  "paginate_hr_roles": true,
+  "retry_iam_429_backoff": true,
+  "seed": 20261216,
+  "stage0_det_and_bool_llm": true,
+  "think": false,
+  "thread_num_predict": 256,
+  "worker_concurrency": 4
+}

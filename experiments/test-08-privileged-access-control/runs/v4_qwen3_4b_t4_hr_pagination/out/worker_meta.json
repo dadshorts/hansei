@@ -1,0 +1,19 @@
+{
+  "allowlist_skipped_count": 12,
+  "avg_latency_ms": 320.88,
+  "cases_processed": 50,
+  "finished_at_utc": "2026-12-31T15:48:56.290454+00:00",
+  "gpu_name": "Tesla T4",
+  "inference_sec": 16.044,
+  "install_sec": 65.576,
+  "llm_cases_count": 24,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ollama_llm_library": "cuda_v12",
+  "ollama_num_parallel": 4,
+  "parse_error_count": 0,
+  "pull_sec": 24.677,
+  "seed": 20261216,
+  "started_at_utc": "2026-12-31T15:47:06.008375+00:00",
+  "warmup_sec": 3.971,
+  "worker_concurrency": 4
+}

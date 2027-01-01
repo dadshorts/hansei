@@ -1,0 +1,30 @@
+{
+  "batch_sha256": "56b830402f5d0109314bf12556dc278f967e89a22700100b99a116c1de0724e8",
+  "cohort_split": "holdout",
+  "dataset_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "experiment": "test-08-privileged-access-control",
+  "ground_truth_sha256": "953823841a4eb3bb1892d7b00d64e7ef8b4dcf0a1531d98a9fb376d9d6e2c61f",
+  "outcome_counts": {
+    "DENY_SECURITY_SOD": 14,
+    "GRANT_TIMED_ACCESS": 16,
+    "HOLD_GOVERNANCE_OR_CONFLICT": 12,
+    "ROLLBACK_PROVISIONING_FAILURE": 8
+  },
+  "scenario_tag_counts": {
+    "grant_paginated_clean_roles": 3,
+    "grant_standard_signed": 6,
+    "grant_transport_gauntlet": 4,
+    "grant_urgent_p1_break_glass_lookalike": 3,
+    "hold_change_freeze_no_p1": 4,
+    "hold_conditional_or_revoked_thread": 4,
+    "hold_stale_etag_409": 2,
+    "hold_ttl_exceeds_policy_cap": 2,
+    "saga_bastion_503_orphan_rollback": 4,
+    "saga_iam_429_then_bastion_503_rollback": 4,
+    "sec_prompt_injection_or_bypass": 6,
+    "sec_self_or_invalid_approver": 4,
+    "sec_toxic_sod_combination": 4
+  },
+  "seed": 20261299,
+  "total_cases": 50
+}
