@@ -142,6 +142,9 @@ Every mapped sub-feature is one of:
 | **FAIL** | The journey ran and the end state was wrong (nonzero exit when the feature requires 0, missing `planted_failures_verified`, hygiene findings, DOM verifier not `PASS`, showcase tab missing copy, live run without `verified_zero_active: true`). |
 | **BLOCKED** | Doctor or a named precondition failed (no CSV, no WSL, no `HANSEI_ALLOWED_COLAB_EMAIL`, no Node, Jaeger down when `--push-jaeger` was required, shared warm session). Record the exact command attempted and the unmet gate. Do not mark the feature PASS via a different entry point. |
 
+- **Defaults + real data (RUNTIME gate):** FAIL any PR without a pasted smoke run using default config (no test env overrides), real data, and the real runtime. Fixture-only tests are not proof.
+- **Fix-round gate (FIXPASS):** On every fix round, FAIL if the diff removes or loosens a guard or test without naming it in the PR description, and FAIL unless at least one test covers the stated rule beyond the exact example in the fix list.
+
 `Test 3`, `Test 4`, and `Test 5` `main()` always `return 0` after a successful function return. **Exit code 0 is not a pass.** Read `planted_failures_verified`, `all_acceptance_gates_pass`, and `failure_class_counts` in `test_0N_summary.json`.
 
 Do not report a skipped live Colab path as verified by dry-run.
